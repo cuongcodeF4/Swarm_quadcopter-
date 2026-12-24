@@ -1,0 +1,23 @@
+# One survey area. Altitudes are metres above the launch point, NOT above the
+# ground below the drone: only use this on flat, open terrain.
+name = "example-field"
+
+# Corners of the area as [latitude, longitude], in order around the edge.
+# The area must be convex; split an L-shaped field into two surveys.
+area = [
+    [21.0040, 105.8400],
+    [21.0040, 105.8420],
+    [21.0058, 105.8420],
+    [21.0058, 105.8400],
+]
+
+# Where the drones take off from and return to.
+launch = [21.0037, 105.8410]
+
+altitude_m = 25.0
+speed_mps = 5.0
+line_spacing_m = 25.0
+
+# Refuse to plan above this height or longer than this per drone.
+max_altitude_m = 120.0
+max_flight_min = 15.0

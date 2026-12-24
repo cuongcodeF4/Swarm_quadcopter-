@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "swarm-survey"
+version = "0.1.0"
+description = "Plan, upload and supervise LiDAR survey missions for one or more ArduPilot drones"
+requires-python = ">=3.11"
+dependencies = ["pymavlink>=2.4.41"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+swarm-survey = "swarm_survey.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

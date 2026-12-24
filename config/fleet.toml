@@ -1,0 +1,7 @@
+# Every drone the ground station knows about. Add a [[drones]] block per drone.
+[[drones]]
+id = 1                               # must equal MAV_SYSID on the flight controller
+connection = "udpin:0.0.0.0:14550"   # or a serial port, e.g. "/dev/ttyUSB0"
+baud = 57600                         # only used for serial ports
+battery_low_volt = 21.6              # return home (6S LiPo, 3.6 V per cell)
+battery_critical_volt = 21.0         # land immediately (3.5 V per cell)
