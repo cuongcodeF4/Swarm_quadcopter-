@@ -9,7 +9,7 @@ export GZ_SIM_RESOURCE_PATH="$ROOT/sim/models:$ROOT/.sitl/ardupilot_gazebo/model
 mkdir -p .sitl/gazebo/drone1
 
 (cd .sitl/gazebo/drone1 && exec ../../arducopter --model JSON --wipe \
-    --home 21.0037,105.8410,10,0 \
+    --home 10.7994,106.6411,10,0 \
     --defaults "../../copter.parm,$ROOT/sim/drone.parm" \
     --serial1 udpclient:127.0.0.1:14550 >sitl.log 2>&1) &
 DRONE=$!
