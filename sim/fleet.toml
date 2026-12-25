@@ -3,5 +3,6 @@
 id = 1
 connection = "tcp:127.0.0.1:5760"
 baud = 57600
+battery_takeoff_volt = 12.0
 battery_low_volt = 10.8
 battery_critical_volt = 10.5

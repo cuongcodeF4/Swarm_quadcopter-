@@ -67,7 +67,8 @@ up to a minute to end.
 | `battery has ... V, but battery_low_volt is ...` | Voltages in the fleet file are per cell, or for another battery | Correct the fleet file |
 | `is ... m from the planned launch point` | Wrong survey file, or wrong place | Move the drone or correct `launch` |
 | `no GPS position` | No satellites yet | Wait under open sky and try again |
-| `not ready to arm`, followed by reasons | Pre-arm checks failed | Solve the listed reasons. Do not switch the checks off |
+| `not ready to arm`, `below minimum arming voltage` | Battery below `battery_takeoff_volt` | Charge or change the battery |
+| `not ready to arm`, followed by other reasons | Pre-arm checks failed | Solve the listed reasons. Do not switch the checks off |
 | `mission item ... differs from the plan` | Upload went wrong | Run `upload` again. Do not fly if it repeats |
 | `needs ... minutes, limit is ...`, `needs at least ... minutes` | Area too large, or a wrong corner | Check the corners, use a smaller area |
 | `would fly ... m apart` | Lines of two drones too close together | Use a larger `line_spacing_m` or fewer drones |

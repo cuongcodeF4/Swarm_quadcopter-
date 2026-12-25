@@ -15,7 +15,7 @@ ROUTE = Route(
     length_m=0.0,
     duration_s=0.0,
 )
-DRONE = Drone(1, "udpin:0.0.0.0:14550", 57600, 21.6, 21.0)
+DRONE = Drone(1, "udpin:0.0.0.0:14550", 57600, 24.0, 21.6, 21.0)
 
 
 def test_mission_climbs_to_transit_height_before_moving_and_ends_with_return():
@@ -50,6 +50,7 @@ def test_safety_params_enable_every_failsafe_and_fit_the_route():
         "FS_GCS_TIMEOUT": 5,
         "MAV_GCS_SYSID": 255,
         "FS_OPTIONS": 16,
+        "BATT_ARM_VOLT": 24.0,
         "BATT_LOW_VOLT": 21.6,
         "BATT_FS_LOW_ACT": 2,
         "BATT_CRT_VOLT": 21.0,

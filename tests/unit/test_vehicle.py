@@ -51,7 +51,7 @@ def connected(monkeypatch, *messages):
         thread.start()
         with monkeypatch.context() as patch:
             patch.setattr(Vehicle, "_command", lambda self, *args: None)  # nobody acknowledges here
-            vehicle = Vehicle(Drone(1, address, 57600, 21.6, 21.0), timeout_s=3)
+            vehicle = Vehicle(Drone(1, address, 57600, 24.0, 21.6, 21.0), timeout_s=3)
         thread.join()
         with vehicle, accepted[0]:
             yield vehicle, accepted[0]
@@ -65,14 +65,14 @@ def supervise_for_a_second(vehicle):
 def test_a_radio_on_a_serial_port_can_be_opened():
     _, port = pty.openpty()
     with pytest.raises(VehicleError, match="no heartbeat"):  # opened, but nobody answers
-        Vehicle(Drone(1, os.ttyname(port), 57600, 21.6, 21.0), timeout_s=0.2)
+        Vehicle(Drone(1, os.ttyname(port), 57600, 24.0, 21.6, 21.0), timeout_s=0.2)
 
 
 def test_an_unplugged_radio_is_reported_for_its_drone(monkeypatch):
     monkeypatch.setattr(Vehicle, "_command", lambda self, *args: None)  # nobody acknowledges here
     radio, port = pty.openpty()
     threading.Timer(0.3, os.write, (radio, armed_heartbeat())).start()  # once the port is open
-    with Vehicle(Drone(1, os.ttyname(port), 57600, 21.6, 21.0), timeout_s=3) as vehicle:
+    with Vehicle(Drone(1, os.ttyname(port), 57600, 24.0, 21.6, 21.0), timeout_s=3) as vehicle:
         os.close(radio)
         with pytest.raises(VehicleError, match="drone 1: connection lost"):
             supervise_for_a_second(vehicle)
@@ -88,7 +88,7 @@ def test_a_closed_network_connection_is_reported_without_flooding_the_screen(mon
 
 def test_a_malformed_address_is_reported_for_its_drone():
     with pytest.raises(VehicleError, match="drone 1: cannot open udpin:14550"):
-        Vehicle(Drone(1, "udpin:14550", 57600, 21.6, 21.0))
+        Vehicle(Drone(1, "udpin:14550", 57600, 24.0, 21.6, 21.0))
 
 
 def test_messages_of_another_drone_are_ignored(monkeypatch):

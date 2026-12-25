@@ -88,6 +88,9 @@ def test_bad_fleet_is_refused(tmp_path):
     path.write_text(text.replace("battery_low_volt = 21.6", "battery_low_volt = 20.0"))
     with pytest.raises(ConfigError, match="battery"):
         load_fleet(path)
+    path.write_text(text.replace("battery_takeoff_volt = 24.0", "battery_takeoff_volt = 4.0"))  # per cell
+    with pytest.raises(ConfigError, match="battery_takeoff_volt must be above battery_low_volt"):
+        load_fleet(path)
     path.write_text(text.replace("id = 1 ", "id = 255 "))
     with pytest.raises(ConfigError, match="id"):
         load_fleet(path)

@@ -26,7 +26,7 @@ def write_config(folder, drones):
     fleet.write_text(
         "".join(
             f'[[drones]]\nid = {d.id}\nconnection = "{d.connection}"\nbaud = {d.baud}\n'
-            f"battery_low_volt = {d.battery_low_volt}\nbattery_critical_volt = {d.battery_critical_volt}\n"
+            f"battery_takeoff_volt = {d.battery_takeoff_volt}\nbattery_low_volt = {d.battery_low_volt}\nbattery_critical_volt = {d.battery_critical_volt}\n"
             for d in drones
         )
     )
@@ -232,7 +232,7 @@ def test_a_waiting_drone_that_loses_its_connection_stays_on_the_ground(sitl, tmp
 
 
 def test_plan_needs_no_drone(tmp_path, capsys):
-    files = write_config(tmp_path, [Drone(1, "tcp:127.0.0.1:1", 57600, 21.6, 21.0)])
+    files = write_config(tmp_path, [Drone(1, "tcp:127.0.0.1:1", 57600, 24.0, 21.6, 21.0)])
     assert main(["plan", *files]) == 0
     assert "drone 1: 4 lines" in capsys.readouterr().out
 

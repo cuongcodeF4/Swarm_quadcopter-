@@ -72,6 +72,7 @@ The list is `safety_params()` in [mission.py](../src/swarm_survey/mission.py).
 | Battery low | Return | 10.5 s | `BATT_LOW_VOLT` from `fleet.toml`, `BATT_FS_LOW_ACT` = 2, `BATT_LOW_TIMER` = 10 |
 | Battery critical | Land where it is | 10.3 s | `BATT_CRT_VOLT` from `fleet.toml`, `BATT_FS_CRT_ACT` = 1, `BATT_LOW_TIMER` = 10 |
 | Too high, too far away, or across the border of a zone drawn on the drone | Return | 0.2 s | `FENCE_ENABLE` = 1, `FENCE_TYPE` = 7, `FENCE_ACTION` = 1 |
+| Battery not full enough before take-off | Does not arm | | `BATT_ARM_VOLT` from `fleet.toml` |
 | Any pre-arm check fails | Does not arm | | `ARMING_SKIPCHK` = 0 |
 
 The delays come from one simulator flight per event on 2026-12-25. For the fence, only the distance

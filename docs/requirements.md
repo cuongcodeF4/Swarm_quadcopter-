@@ -41,6 +41,7 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | B15 | An armed drone gets no new settings or mission | Simulator: `test_an_armed_drone_gets_no_new_mission` |
 | B16 | The way out is checked from where the drones really stand | `test_a_drone_that_stands_too_far_from_the_launch_point_is_refused`, Simulator: `test_the_way_out_is_checked_from_where_the_drones_really_stand` |
 | B17 | A request that the radio loses is sent again | Simulator: `test_a_request_that_the_radio_loses_is_sent_again` |
+| B18 | A drone whose battery is not full enough does not take off | Simulator: `test_a_battery_that_is_not_full_enough_cannot_take_off` |
 
 ## In flight
 
@@ -96,6 +97,6 @@ or timing errors.
 |---|---|---|
 | `.venv/bin/pytest tests/unit` | 95 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 132 tests, simulator tests side by side | About a minute |
+| `./scripts/test.sh` | All 133 tests, simulator tests side by side | About a minute |
 
-On 2026-12-25 all 132 tests passed. Without the simulator, the tests that need it are skipped, not failed.
+On 2026-12-25 all 133 tests passed. Without the simulator, the tests that need it are skipped, not failed.

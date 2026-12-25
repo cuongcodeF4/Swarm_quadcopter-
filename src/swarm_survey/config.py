@@ -31,6 +31,7 @@ class Drone:
     id: int
     connection: str
     baud: int
+    battery_takeoff_volt: float
     battery_low_volt: float
     battery_critical_volt: float
 
@@ -80,6 +81,8 @@ def load_fleet(path):
             raise ConfigError(f"{path}: drone id must be 1 to 254, got {drone.id}")
         if not drone.battery_low_volt > drone.battery_critical_volt > 0:
             raise ConfigError(f"{path}: drone {drone.id}: battery_low_volt must be above battery_critical_volt")
+        if not drone.battery_takeoff_volt > drone.battery_low_volt:
+            raise ConfigError(f"{path}: drone {drone.id}: battery_takeoff_volt must be above battery_low_volt")
     return sorted(drones, key=lambda d: d.id)
 
 

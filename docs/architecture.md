@@ -57,6 +57,7 @@ classDiagram
         id
         connection
         baud
+        battery_takeoff_volt
         battery_low_volt
         battery_critical_volt
     }

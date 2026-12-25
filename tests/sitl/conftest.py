@@ -85,7 +85,7 @@ def sitl(tmp_path):
             assert time.time() < deadline, (folder / "sitl.log").read_text()
             time.sleep(0.05)
         # The simulated drone has a 3S battery. Feeding it 6S voltage makes it unstable.
-        return Drone(sysid, f"tcp:127.0.0.1:{port}", 57600, 10.8, 10.5)
+        return Drone(sysid, f"tcp:127.0.0.1:{port}", 57600, 12.0, 10.8, 10.5)
 
     yield start
     for process in running:

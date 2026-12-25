@@ -30,10 +30,11 @@ Example: [fleet.toml](../config/fleet.toml). Add one `[[drones]]` block per dron
 | `id` | Drone number | 1 to 254, different for each drone, equal to `MAV_SYSID` on the flight controller |
 | `connection` | Address of the drone | Different for each drone |
 | `baud` | Serial speed | Required, but used only for serial ports |
+| `battery_takeoff_volt` | The drone does not take off below this voltage, measured at rest | Above `battery_low_volt` |
 | `battery_low_volt` | The drone returns below this voltage. For the whole battery, not per cell | Above `battery_critical_volt`. The measured voltage may be at most 1.5 times this value |
 | `battery_critical_volt` | The drone lands below this voltage | More than 0 |
 
 Blocks go to the drones in order of `id`: the lowest gets the first block and the lowest transit altitude.
 Two drones with the same `connection` are refused.
 
-The example voltages are for a 6S LiPo (3.6 V and 3.5 V per cell). Change them for any other battery.
+The example voltages are for a 6S LiPo (4.0 V, 3.6 V and 3.5 V per cell). Change them for any other battery.

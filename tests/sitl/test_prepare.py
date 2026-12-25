@@ -82,6 +82,18 @@ def test_an_armed_drone_gets_no_new_mission(sitl):
             vehicle.prepare(route, SURVEY)
 
 
+def test_a_battery_that_is_not_full_enough_cannot_take_off(sitl):
+    (route,) = plan(SURVEY, 1)
+    with Vehicle(sitl()) as vehicle:
+        vehicle.prepare(route, SURVEY)
+        vehicle.set_params({"SIM_BATT_VOLTAGE": 11.5})  # above battery_low_volt, below battery_takeoff_volt
+        with pytest.raises(VehicleError, match="below minimum arming voltage"):
+            vehicle.get_ready(5)
+        with pytest.raises(VehicleError):
+            vehicle.arm()
+        assert not vehicle.armed
+
+
 def test_voltages_for_another_battery_are_refused(sitl):
     (route,) = plan(SURVEY, 1)
     per_cell = dataclasses.replace(sitl(), battery_low_volt=3.6, battery_critical_volt=3.5)

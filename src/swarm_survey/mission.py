@@ -60,6 +60,7 @@ def safety_params(route, launch, drone, max_altitude_m):
         "FS_GCS_TIMEOUT": 5,
         "MAV_GCS_SYSID": GROUND_STATION_ID,  # the ground station that must not go silent
         "FS_OPTIONS": 16,  # no "continue the mission" exceptions
+        "BATT_ARM_VOLT": drone.battery_takeoff_volt,  # do not arm below this
         "BATT_LOW_VOLT": drone.battery_low_volt,
         "BATT_FS_LOW_ACT": 2,  # return
         "BATT_CRT_VOLT": drone.battery_critical_volt,
