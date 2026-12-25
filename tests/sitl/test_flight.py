@@ -1,6 +1,6 @@
 import math
 
-from conftest import FRAME, SURVEY, metres_from_launch
+from conftest import FRAME, SURVEY, metres_from_launch, take_off
 
 from swarm_survey.planner import plan
 from swarm_survey.vehicle import Vehicle
@@ -11,7 +11,7 @@ def test_whole_mission_is_flown_and_ends_at_the_launch_point(sitl):
     (route,) = plan(SURVEY, 1)
     with Vehicle(drone) as vehicle:
         vehicle.prepare(route, SURVEY)
-        vehicle.start()
+        take_off(vehicle)
         track = []  # (seconds, x, y, height, mission item)
         result = vehicle.supervise(
             lambda s: track.append((s.time_s, *FRAME.to_xy(s.lat, s.lon), s.height_m, s.mission_item))

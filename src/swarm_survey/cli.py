@@ -3,7 +3,7 @@
 import argparse
 import sys
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 
 from .config import ConfigError, load_fleet, load_survey
 from .geometry import distance_m
@@ -12,6 +12,8 @@ from .vehicle import Vehicle, VehicleError
 
 REPORT_EVERY_S = 10.0
 LANDING_ERROR_M = 5.0
+READY_TIMEOUT_S = 60.0
+RECHECK_TIMEOUT_S = 5.0
 
 
 def main(argv=None):
@@ -49,13 +51,59 @@ def _run(command, survey, drones):
             print(f"drone {drone.id}: safety settings and mission written and checked")
         if command == "upload":
             return 0
+        print("waiting until every drone is ready")
+        if not _on_all(vehicles, lambda vehicle: vehicle.get_ready(READY_TIMEOUT_S)):
+            print("no drone was started")
+            return 1
         if input("Propellers clear? Type FLY to arm and take off: ").strip() != "FLY":
             print("not started")
             return 1
+        if not _arm_all(vehicles):
+            print("no drone was started")
+            return 1
         return _fly(survey, vehicles)
+    except KeyboardInterrupt:  # in flight, _fly() handles it
+        print("stopped: no drone was started")
+        return 1
     finally:
         for vehicle in vehicles:
             vehicle.close()
+
+
+def _on_all(vehicles, step):
+    """Do one step on every drone at the same time. True if it worked on all of them."""
+
+    def attempt(vehicle):
+        try:
+            step(vehicle)
+            return True
+        except VehicleError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return False
+
+    with ThreadPoolExecutor(len(vehicles)) as pool:
+        attempts = [pool.submit(attempt, vehicle) for vehicle in vehicles]
+        while wait(attempts, timeout=0.02).not_done:
+            for vehicle, done in zip(vehicles, attempts):
+                if done.done():
+                    vehicle.keep_alive()
+    return all(done.result() for done in attempts)
+
+
+def _arm_all(vehicles):
+    """Arm every drone, or leave every drone disarmed."""
+    armed = False
+    try:
+        # Check again: something may have changed while the operator was deciding.
+        armed = (
+            _on_all(vehicles, lambda vehicle: vehicle.get_ready(RECHECK_TIMEOUT_S))
+            and _on_all(vehicles, Vehicle.arm)
+            and all(vehicle.armed for vehicle in vehicles)
+        )
+    finally:  # also after Ctrl+C
+        if not armed:
+            _on_all(vehicles, Vehicle.disarm)
+    return armed
 
 
 def _fly(survey, vehicles):
@@ -84,7 +132,7 @@ def _fly_one(survey, vehicle, stop):
             print(f"{name}: {status.mode}, item {status.mission_item}, {status.height_m:.0f} m{link}")
 
     try:
-        vehicle.start()
+        vehicle.begin()
         result = vehicle.supervise(report, stop.is_set)
     except VehicleError as error:
         print(f"error: {error}", file=sys.stderr)

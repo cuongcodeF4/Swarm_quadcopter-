@@ -51,8 +51,8 @@ flight as a test flight, and read the [known risks](mission-and-safety.md#known-
 | Bring it home calmly | RTL on the radio control |
 | The radio control does not work | Ctrl+C. The drone returns after about 5 seconds, if no other ground station is connected |
 
-Ctrl+C is the slowest way, and it does not stop a drone that is
-[still waiting to arm](mission-and-safety.md#2-ctrlc-does-not-stop-a-drone-that-is-still-waiting-to-arm).
+Ctrl+C is the slowest way. Before take-off it leaves every drone disarmed, but the program may need
+up to a minute to end.
 
 ## Messages
 

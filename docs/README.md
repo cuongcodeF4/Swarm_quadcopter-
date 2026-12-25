@@ -28,7 +28,7 @@ For a visual version, open [technical-overview.html](drone_artifact/technical-ov
 | Parts still to choose | F9P board, base station or correction service, battery, radio control, telemetry radio |
 
 **Before flying more than one drone, read the [known risks](mission-and-safety.md#known-risks).**
-Two of them are about drones meeting in the air and about Ctrl+C during take-off.
+The most important one is about drones meeting in the air.
 
 ## Changing the diagrams
 

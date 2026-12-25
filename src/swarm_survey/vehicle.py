@@ -173,20 +173,36 @@ class Vehicle:
 
     # --- flight ------------------------------------------------------------
 
-    def start(self):
-        """Arm and start the uploaded mission."""
-        ready = mav.MAV_SYS_STATUS_PREARM_CHECK
-        if not self._receive("SYS_STATUS", 60, lambda m: m.onboard_control_sensors_health & ready):
-            self._texts.clear()
-            self._command(mav.MAV_CMD_RUN_PREARM_CHECKS)
-            self._receive("SYS_STATUS", 3, lambda m: False)  # collect the reasons
-            raise self._error("not ready to arm")
+    def get_ready(self, timeout_s):
+        """Wait until the drone would accept arming. Does not arm it."""
+        # First GUIDED: the checks only ask for a position estimate in a mode that needs one.
         self._command(
             mav.MAV_CMD_DO_SET_MODE, mav.MAV_MODE_FLAG_CUSTOM_MODE_ENABLED, mav.COPTER_MODE_GUIDED
         )
         self._wait("HEARTBEAT", 5, "did not enter GUIDED", lambda m: self._mode == "GUIDED")
+        self._command(mav.MAV_CMD_RUN_PREARM_CHECKS)  # replaces the result from the previous mode
+        ready = mav.MAV_SYS_STATUS_PREARM_CHECK
+        if not self._receive("SYS_STATUS", timeout_s, lambda m: m.onboard_control_sensors_health & ready):
+            self._texts.clear()
+            self._command(mav.MAV_CMD_RUN_PREARM_CHECKS)
+            self._receive("SYS_STATUS", 3, lambda m: False)  # collect the reasons
+            raise self._error("not ready to arm")
+
+    def arm(self):
         self._command(mav.MAV_CMD_COMPONENT_ARM_DISARM, 1)
         self._wait("HEARTBEAT", 5, "did not arm", lambda m: self.armed)
+
+    def disarm(self):
+        """Stop the motors. The flight controller refuses this in the air."""
+        self._command(mav.MAV_CMD_COMPONENT_ARM_DISARM, 0)
+        self._wait("HEARTBEAT", 5, "did not disarm", lambda m: not self.armed)
+
+    def keep_alive(self):
+        """Send the heartbeat and read messages while waiting for other drones."""
+        self._receive((), 0.02)
+
+    def begin(self):
+        """Take off and fly the uploaded mission."""
         self._command(mav.MAV_CMD_MISSION_START)
         self._wait("HEARTBEAT", 5, "did not enter AUTO", lambda m: self._mode == "AUTO")
 

@@ -48,8 +48,8 @@ The survey counts as complete when the drone moves on to the last item.
 ```mermaid
 stateDiagram-v2
     [*] --> Disarmed
-    Disarmed --> GUIDED : FLY typed, pre-arm checks pass
-    GUIDED --> AUTO : armed, mission started
+    Disarmed --> GUIDED : mission on board
+    GUIDED --> AUTO : all drones ready, FLY typed, all armed
     AUTO --> Landed : last item flown, home reached
     AUTO --> RTL : link lost, low battery or fence
     AUTO --> LAND : battery critical
@@ -95,7 +95,7 @@ setting or mission item does not read back exactly as planned.
 
 ## Known risks
 
-These are open. The first two were found while writing this document on 2026-12-25.
+These were found on 2026-12-25. Only the second is fixed.
 
 ### 1. Climbing drones pass through each other's transit altitudes
 
@@ -116,14 +116,11 @@ time. In one simulator flight with three drones, starting about 12 seconds apart
 That depended only on the timing. **Until this is fixed, fly only one drone at a time**, with one `[[drones]]` block in the fleet file.
 Do not start two copies of the program instead: each would give its drone the same transit altitude.
 
-### 2. Ctrl+C does not stop a drone that is still waiting to arm
+### 2. Fixed: Ctrl+C did not stop a drone that was still waiting to arm
 
-`fly` waits up to 60 seconds for a drone's pre-arm checks. If you press Ctrl+C during that time and
-the checks then pass, the drone still arms and starts its mission. It returns about 5 seconds later,
-when the ground station failsafe triggers. This was confirmed by running `_fly()` with stand-in drones.
-
-**Until this is fixed, keep people clear of every drone after Ctrl+C until the program has ended and
-all propellers have stopped.** To stop a drone at once, use its radio control.
+Ctrl+C before take-off now leaves every drone disarmed. The program may need up to a minute to end,
+and propellers that already turn are stopped first. Keep people clear until the program has ended and
+all propellers have stopped. To stop a drone at once, use its radio control.
 
 ### 3. Others
 

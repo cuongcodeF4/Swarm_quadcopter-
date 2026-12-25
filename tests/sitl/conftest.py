@@ -89,3 +89,9 @@ def sitl(tmp_path):
 
 def metres_from_launch(lat, lon):
     return math.hypot(*FRAME.to_xy(lat, lon))
+
+
+def take_off(vehicle):
+    vehicle.get_ready(60)
+    vehicle.arm()
+    vehicle.begin()

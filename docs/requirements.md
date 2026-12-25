@@ -29,6 +29,9 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | B7 | No drone starts if one cannot be prepared | Simulator: `test_no_drone_starts_if_one_is_unreachable` |
 | B8 | The drone climbs to its transit altitude before moving sideways | `test_mission_climbs_to_transit_height_before_moving_and_ends_with_return` |
 | B9 | An unknown setting or a wrong drone ID is reported | Simulator: `test_unknown_parameter_and_wrong_drone_id_are_reported` |
+| B10 | No drone arms if one is not ready | Simulator: `test_no_drone_is_armed_if_one_is_not_ready` |
+| B11 | No drone takes off if one cannot arm | Simulator: `test_armed_drones_are_disarmed_if_another_cannot_arm` |
+| B12 | Ctrl+C before take-off leaves every drone disarmed | Simulator: `test_ctrl_c_before_take_off_leaves_every_drone_disarmed` |
 
 ## In flight
 
@@ -64,7 +67,6 @@ or timing errors.
 | Gap | Why it matters |
 |---|---|
 | Drones keep a safe distance from each other for the whole flight | [Known risk 1](mission-and-safety.md#1-climbing-drones-pass-through-each-others-transit-altitudes). F2 checks only that both finish |
-| Ctrl+C before take-off stops every drone | [Known risk 2](mission-and-safety.md#2-ctrlc-does-not-stop-a-drone-that-is-still-waiting-to-arm) |
 | Radio control loss, fence and critical battery reactions | Each worked in one simulator flight on 2026-12-25, but no test in the suite covers them |
 | Behaviour with a real radio link: delay, lost messages | The simulator uses a perfect local connection |
 | Wind, real GPS errors, real battery | Needs flight tests |
@@ -74,8 +76,8 @@ or timing errors.
 
 | Command | What it runs | Time |
 |---|---|---|
-| `.venv/bin/pytest tests/unit` | 31 tests, no simulator | A few seconds |
+| `.venv/bin/pytest tests/unit` | 32 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 44 tests, simulator tests side by side | About 30 seconds |
+| `./scripts/test.sh` | All 50 tests, simulator tests side by side | About 30 seconds |
 
 On 2026-12-25 all 44 tests passed at commit `915d556`. Without the simulator, the tests that need it are skipped, not failed.

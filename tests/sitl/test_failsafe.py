@@ -1,7 +1,7 @@
 import math
 
 import pytest
-from conftest import SURVEY, metres_from_launch
+from conftest import SURVEY, metres_from_launch, take_off
 
 from swarm_survey.planner import plan
 from swarm_survey.vehicle import Vehicle
@@ -11,7 +11,7 @@ def fly_until_first_line(vehicle, then):
     """Fly the survey and call then() once, in the middle of it. Returns result and modes seen."""
     (route,) = plan(SURVEY, 1)
     vehicle.prepare(route, SURVEY)
-    vehicle.start()
+    take_off(vehicle)
     modes, done = [], []
 
     def watch(status):

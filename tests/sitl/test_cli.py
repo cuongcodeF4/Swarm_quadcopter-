@@ -11,7 +11,7 @@ from swarm_survey.cli import main
 from swarm_survey.config import Drone
 from swarm_survey.mission import mission_items
 from swarm_survey.planner import plan
-from swarm_survey.vehicle import Vehicle
+from swarm_survey.vehicle import Vehicle, VehicleError
 
 
 def write_config(folder, drones):
@@ -60,6 +60,73 @@ def test_no_drone_starts_if_one_is_unreachable(sitl, tmp_path, monkeypatch, caps
     monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("asked to fly"))
     assert main(["fly", *files]) == 1
     assert "drone 2" in capsys.readouterr().err
+
+
+def after_prepare(monkeypatch, drone_id, params):
+    """Change settings of one drone as soon as its mission is on board."""
+    prepare = Vehicle.prepare
+
+    def prepare_and_change(self, route, survey):
+        prepare(self, route, survey)
+        if self.drone.id == drone_id:
+            self.set_params(params)
+
+    monkeypatch.setattr(Vehicle, "prepare", prepare_and_change)
+
+
+def test_no_drone_is_armed_if_one_is_not_ready(sitl, tmp_path, monkeypatch, capsys):
+    drones = [sitl(1, east_m=-3), sitl(2, east_m=3)]
+    monkeypatch.setattr("swarm_survey.cli.READY_TIMEOUT_S", 6)
+    after_prepare(monkeypatch, 2, {"SIM_RC_FAIL": 1})  # radio control switched off
+    monkeypatch.setattr("builtins.input", lambda prompt: pytest.fail("asked to fly"))
+    monkeypatch.setattr(Vehicle, "arm", lambda self: pytest.fail("armed"))
+    assert main(["fly", *write_config(tmp_path, drones)]) == 1
+    captured = capsys.readouterr()
+    assert "drone 2: not ready to arm" in captured.err
+    assert "no drone was started" in captured.out
+
+
+def test_armed_drones_are_disarmed_if_another_cannot_arm(sitl, tmp_path, monkeypatch, capsys):
+    drones = [sitl(1, east_m=-3), sitl(2, east_m=3)]
+    after_prepare(monkeypatch, 1, {"DISARM_DELAY": 0})  # it would stay armed by itself
+    arm = Vehicle.arm
+    armed = []
+
+    def arm_only_the_first(self):
+        if self.drone.id == 2:
+            raise VehicleError("drone 2: motor fault")
+        arm(self)
+        armed.append(self.armed)
+
+    monkeypatch.setattr(Vehicle, "arm", arm_only_the_first)
+    monkeypatch.setattr(Vehicle, "begin", lambda self: pytest.fail("took off"))
+    monkeypatch.setattr("builtins.input", lambda prompt: "FLY")
+    assert main(["fly", *write_config(tmp_path, drones)]) == 1
+    assert armed == [True]
+    assert "no drone was started" in capsys.readouterr().out
+    with Vehicle(drones[0]) as vehicle:
+        assert not vehicle.armed
+
+
+@pytest.mark.parametrize("step", ["get_ready", "arm"])
+def test_ctrl_c_before_take_off_leaves_every_drone_disarmed(sitl, tmp_path, monkeypatch, capsys, step):
+    drones = [sitl(1, east_m=-3), sitl(2, east_m=3)]
+    after_prepare(monkeypatch, 1, {"DISARM_DELAY": 0})  # it would stay armed by itself
+    original = getattr(Vehicle, step)
+
+    def step_then_ctrl_c(self, *args):
+        original(self, *args)
+        if self.drone.id == 1:
+            os.kill(os.getpid(), signal.SIGINT)
+
+    monkeypatch.setattr(Vehicle, step, step_then_ctrl_c)
+    monkeypatch.setattr(Vehicle, "begin", lambda self: pytest.fail("took off"))
+    monkeypatch.setattr("builtins.input", lambda prompt: "FLY")
+    assert main(["fly", *write_config(tmp_path, drones)]) == 1
+    assert "no drone was started" in capsys.readouterr().out
+    for drone in drones:
+        with Vehicle(drone) as vehicle:
+            assert not vehicle.armed
 
 
 def test_plan_needs_no_drone(tmp_path, capsys):

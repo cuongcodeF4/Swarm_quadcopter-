@@ -42,3 +42,13 @@ def test_battery_monitor_must_be_configured(sitl):
         vehicle.set_params({"BATT_MONITOR": 0})
         with pytest.raises(VehicleError, match="BATT_MONITOR"):
             vehicle.prepare(route, SURVEY)
+
+
+def test_ready_means_that_arming_works_even_right_after_boot(sitl):
+    with Vehicle(sitl()) as vehicle:
+        vehicle.position()  # GPS works, but the position estimate is not finished yet
+        vehicle.get_ready(60)
+        vehicle.arm()
+        assert vehicle.armed
+        vehicle.disarm()
+        assert not vehicle.armed

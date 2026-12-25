@@ -115,11 +115,15 @@ sequenceDiagram
         V->>F: write safety parameters and mission
         F-->>V: same values read back
     end
+    C->>V: get_ready() on all drones
+    V->>F: GUIDED, then wait for the pre-arm checks
     C->>O: Propellers clear?
     O->>C: FLY
+    C->>V: get_ready() again, then arm() on all drones
+    Note over C,F: One drone fails, or Ctrl+C: all are disarmed
     par each drone, in its own thread
-        C->>V: start()
-        V->>F: GUIDED, arm, start mission
+        C->>V: begin()
+        V->>F: start mission
         F-->>V: mode is AUTO
         loop until disarmed
             V->>F: heartbeat, every second
@@ -132,7 +136,8 @@ sequenceDiagram
 ```
 
 - If any drone fails before the confirmation, no drone starts.
-- After the confirmation the drones are independent. If one refuses to arm, the others still fly.
+- After the confirmation every drone must arm before any takes off. If one cannot, all are disarmed.
+- Once in the air the drones are independent.
 - `plan` stops after the first step and needs no drone. `upload` stops before the confirmation.
 
 | Exit code | Meaning |
