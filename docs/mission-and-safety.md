@@ -112,11 +112,14 @@ each side of the area) looked at how close one drone's transit line passes to an
 | Where | Closest distance, sideways |
 |---|---|
 | Above the launch spots | Less than 1 m |
-| Above a block's first or last waypoint | About 8 m |
+| Above a block's first or last waypoint | Less than 1 m |
+
+The second value was 8 m before the survey was split by flight time. Now 15 of the 36 layouts are below 10 m there, before it was 2.
 
 These are distances between flight paths. A collision also needs both drones to be there at the same
-time. In one simulator flight with three drones, starting about 12 seconds apart, the closest was 20 m.
-That depended only on the timing. **Until this is fixed, fly only one drone at a time**, with one `[[drones]]` block in the fleet file.
+time. In three simulator flights of the example with three drones, which now start together, the closest
+was 6 m, side by side in the first climb. After the first 30 seconds it was at least 15 m.
+That depended only on the layout and the timing. **Until this is fixed, fly only one drone at a time**, with one `[[drones]]` block in the fleet file.
 Do not start two copies of the program instead: each would give its drone the same transit altitude.
 
 ### 2. Fixed: Ctrl+C did not stop a drone that was still waiting to arm

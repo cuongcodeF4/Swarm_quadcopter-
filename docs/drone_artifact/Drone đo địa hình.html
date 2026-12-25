@@ -54,7 +54,7 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 .wire span{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:14px;font-weight:600;line-height:1.2}
 .wire i{position:absolute;width:8px;height:8px;border-radius:50%;background:currentColor;top:-3px;margin-left:-4px;box-shadow:0 0 0 3px #fff}
 .key{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:14px;font-size:15px;color:var(--soft)}
-#arch{margin-top:14px}#fcap{font-size:clamp(18px,2vw,21px);font-weight:600;margin-top:16px;min-height:2.8em;line-height:1.4}@media(min-width:1000px){#fcap{min-height:1.4em}}
+#arch{margin-top:14px}#fcap,#smc{font-size:clamp(18px,2vw,21px);font-weight:600;margin-top:16px;min-height:2.8em;line-height:1.4}@media(min-width:1000px){#fcap,#smc{min-height:1.4em}}
 
 #talk{background:var(--ground)}
 #posts{display:flex;justify-content:space-between;margin-top:18px;font-weight:600}
@@ -107,6 +107,13 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 <div id="posts"><div><img id="i-lap2" alt="">Laptop</div><div><img id="i-dr" alt="">Drone</div></div>
 <div id="rows"></div></div></section>
 
+<section class="band" id="states" style="padding-bottom:0"><div class="in">
+<h2>Các trạng thái của drone</h2>
+<p class="lead">Trước khi bay, cả đội phải cùng sẵn sàng. Khi đã bay, mỗi drone tự xử lý. Bấm để xem từng trường hợp.</p>
+<div class="seg" id="sms"></div><p id="smc"></p>
+<svg id="sm" style="margin-top:14px" role="img" aria-label="Sơ đồ trạng thái: tự kiểm tra, chờ lệnh, khởi động, bay quét, bay về, đã hạ cánh. Lỗi trước khi bay thì không drone nào bay. Pin sắp cạn thì hạ cánh tại chỗ."></svg>
+</div></section>
+
 <section class="band" id="safe"><div class="in">
 <h2>Khi có sự cố</h2>
 <p class="lead">Drone tự xử lý, không cần laptop. Chọn một sự cố để xem.</p>
@@ -115,16 +122,16 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 </div></section>
 
 <section class="band" id="bug"><div class="in">
-<h2>Hai lỗi chưa sửa</h2>
-<p class="lead">Vì vậy hiện <b style="color:var(--ink)">chỉ bay một drone mỗi lần</b>.</p>
+<h2>Một lỗi chưa sửa, một lỗi đã sửa</h2>
+<p class="lead">Vì lỗi thứ nhất, hiện <b style="color:var(--ink)">chỉ bay một drone mỗi lần</b>.</p>
 <div class="two">
-<div><svg class="g" id="ra" role="img" aria-label="Drone 2 bay lên cắt qua đường bay của drone 1"></svg><h3>Hai đường bay có thể cắt nhau</h3><p>Mỗi drone có độ cao riêng. Nhưng khi lên hoặc xuống, nó đi xuyên qua độ cao của drone khác.</p></div>
-<div><svg class="g" id="rb" role="img" aria-label="Lệnh dừng ở giây 1, drone 2 vẫn cất cánh ở giây 2"></svg><h3>Lệnh dừng không chặn được drone đang chờ</h3><p>Drone còn đang tự kiểm tra vẫn cất cánh sau Ctrl+C, rồi khoảng 5 giây sau mới quay về. Hãy đứng xa tới khi cánh quạt dừng hẳn.</p></div>
+<div><svg class="g" id="ra" role="img" aria-label="Drone 2 bay lên cắt qua đường bay của drone 1"></svg><h3>Chưa sửa: hai đường bay có thể cắt nhau</h3><p>Mỗi drone có độ cao riêng. Nhưng khi lên hoặc xuống, nó đi xuyên qua độ cao của drone khác.</p></div>
+<div><svg class="g" id="rb" role="img" aria-label="Lệnh dừng khi hai drone đang khởi động, sau đó cả hai tắt máy"></svg><h3>Đã sửa: lệnh dừng trước khi cất cánh</h3><p>Bấm Ctrl+C trước khi bay thì không drone nào cất cánh, cánh quạt đang quay cũng dừng. Phần mềm có thể cần tới một phút mới tắt. Hãy đứng xa tới khi phần mềm đã tắt và cánh quạt dừng hẳn.</p></div>
 </div></div></section>
 
 <section class="band" id="now"><div class="in"><h2>Tiến độ</h2><div class="two">
 <div><h3 style="color:var(--c)">Đã chạy trong máy mô phỏng</h3><ul><li>Vẽ đường bay</li><li>Gửi và đọc lại nhiệm vụ</li><li>Bay, theo dõi, tự về nhà</li></ul></div>
-<div><h3 style="color:var(--a)">Chưa làm</h3><ul><li>Bay bằng drone thật</li><li>Quét và ghi dữ liệu LiDAR</li><li>Sửa hai lỗi ở trên</li></ul></div>
+<div><h3 style="color:var(--a)">Chưa làm</h3><ul><li>Bay bằng drone thật</li><li>Quét và ghi dữ liệu LiDAR</li><li>Sửa lỗi hai đường bay cắt nhau</li></ul></div>
 </div></div></section>
 
 <script>/**
@@ -138,7 +145,7 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 {
 const $=i=>document.getElementById(i), cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, HEX=['#d9480f','#1558d6','#0b7f6e'];
-const ROUTES=[{"z": 35.0, "w": [[-103.9, 44.5], [103.9, 44.5], [103.9, 66.8], [-103.9, 66.8], [-103.9, 89.1], [103.9, 89.1]]}, {"z": 40.0, "w": [[-103.9, 111.3], [103.9, 111.3], [103.9, 133.6], [-103.9, 133.6], [-103.9, 155.8], [103.9, 155.8]]}, {"z": 45.0, "w": [[-103.9, 178.1], [103.9, 178.1], [103.9, 200.4], [-103.9, 200.4], [-103.9, 222.6], [103.9, 222.6]]}], AREA=[[-103.9, 33.4], [103.9, 33.4], [103.9, 233.8], [-103.9, 233.8]], LOW=25;
+const ROUTES=[{"z": 35.0, "w": [[23.1, 33.4], [23.1, 233.8], [46.2, 233.8], [46.2, 33.4], [69.3, 33.4], [69.3, 233.8], [92.4, 233.8], [92.4, 33.4]]}, {"z": 40.0, "w": [[0.0, 33.4], [0.0, 233.8], [-23.1, 233.8], [-23.1, 33.4], [-46.2, 33.4], [-46.2, 233.8]]}, {"z": 45.0, "w": [[-69.3, 33.4], [-69.3, 233.8], [-92.4, 233.8], [-92.4, 33.4]]}], AREA=[[-103.9, 33.4], [103.9, 33.4], [103.9, 233.8], [-103.9, 233.8]], LOW=25;
 
 /* ---------- 3D building blocks ---------- */
 let GL=!!self.THREE; const T3=self.THREE, col=h=>new T3.Color(h).convertSRGBToLinear();
@@ -175,7 +182,7 @@ function makeLaptop(){const g=new T3.Group(),al=mat('#b9bec2',.4,.5);put(g,slab(
   put(g,slab(2.9,.02,1.05,.05),mat('#2a2f34',.8),0,.1,-.3);put(g,slab(.95,.02,.6,.05),mat('#9fa5aa',.5),0,.1,.72);
   const s=new T3.Group();s.position.set(0,.1,-1.13);s.rotation.x=-.32;g.add(s);put(s,new T3.BoxGeometry(3.4,2.2,.08),mat('#23282d',.5),0,1.1,0);
   const c=document.createElement('canvas');c.width=640;c.height=400;const x=c.getContext('2d');x.fillStyle='#fbfbf9';x.fillRect(0,0,640,400);x.strokeStyle='#d5d6d2';x.lineWidth=2;for(let i=0;i<9;i++){x.beginPath();for(let k=0;k<=640;k+=16)x.lineTo(k,i*50+20*Math.sin(k/90+i*.7));x.stroke()}
-  x.strokeStyle='#131b22';x.lineWidth=5;x.strokeRect(130,45,380,310);HEX.forEach((h,i)=>{x.strokeStyle=h;x.lineWidth=7;x.beginPath();for(let k=0;k<3;k++){const y=75+(i*3+k)*32.5;(k%2?[480,160]:[160,480]).forEach(q=>x.lineTo(q,y))}x.stroke()});
+  x.strokeStyle='#131b22';x.lineWidth=5;x.strokeRect(130,45,380,310);HEX.forEach((h,i)=>{x.strokeStyle=h;x.lineWidth=7;x.beginPath();ROUTES[i].w.forEach(([X,Y])=>x.lineTo(320+X*1.75,200-(Y-133.6)*1.25));x.stroke()});
   const t=new T3.CanvasTexture(c);t.encoding=T3.sRGBEncoding;const m=new T3.Mesh(new T3.PlaneGeometry(3.2,2),new T3.MeshBasicMaterial({map:t}));m.position.set(0,1.1,.045);s.add(m);return g}
 function makeRC(){const g=new T3.Group(),b=mat('#30363c',.55);put(g,slab(3,.6,1.9,.35),b);put(g,slab(1.3,.03,.75,.06),mat('#eceeee',.3),0,.33,.5);
   for(const x of[-.85,.85]){put(g,cyl(.42,.08,36),mat('#1b1f23',.4),x,.34,-.2);put(g,cyl(.06,.5,14),mat('#b9bec2',.3,.7),x,.6,-.2,.16,0,x*.15);put(g,cyl(.13,.1,20),mat('#d9480f',.5),x,.86,-.16)}
@@ -185,7 +192,7 @@ function snap(o,pos,w,h,fov=24,k=.86){const r=renderer(),s=new T3.Scene(),c=new 
 
 /* ---------- 1. The survey ---------- */
 const H=(x,y)=>3.2*Math.exp(-((x-45)**2+(y-150)**2)/2600)+2.6*Math.exp(-((x+62)**2+(y-95)**2)/1900)-1.8*Math.exp(-((x-20)**2+(y-75)**2)/1500)+.8*Math.sin(x/47+y/83+.5)+.6*Math.sin(y/39-x/97)+.35*Math.sin(x/23+y/31+2);
-const FL=ROUTES.map((r,i)=>{const h=[(i-1)*35,0],w=r.w,n=w.length,p=[[...h,0],[...h,r.z],[...w[0],r.z],...w.map(q=>[...q,LOW]),[...w[n-1],r.z],[...h,r.z],[...h,0]],d=[0];
+const FL=ROUTES.map((r,i)=>{const h=[(1-i)*35,0],w=r.w,n=w.length,p=[[...h,0],[...h,r.z],[...w[0],r.z],...w.map(q=>[...q,LOW]),[...w[n-1],r.z],[...h,r.z],[...h,0]],d=[0];
   for(let k=1;k<p.length;k++)d.push(d[k-1]+Math.hypot(...p[k].map((v,j)=>v-p[k-1][j]))*(p[k][2]!==p[k-1][2]?2:1));return{p,d,h,n}});
 const LONG=Math.max(...FL.map(f=>f.d[f.d.length-1]));
 const at=(f,s)=>{let k=1;while(k<f.d.length-1&&f.d[k]<s)k++;const t=cl((s-f.d[k-1])/(f.d[k]-f.d[k-1]));return{k,q:f.p[k].map((v,j)=>mix(f.p[k-1][j],v,t))}};
@@ -210,7 +217,7 @@ function initHero(){
     const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));const m=new T3.Mesh(g,new T3.MeshBasicMaterial({color:col(c),side:T3.DoubleSide,transparent:true,opacity:o}));m.n=v.length/3;m.show=t=>g.setDrawRange(0,Math.floor(m.n/6*cl(t))*6);s.add(m);return m};
   const edge=ribbon([...AREA,AREA[0]],1.5,'#131b22'), plan=FL.map((f,i)=>ribbon(f.p.slice(3,3+f.n),1.1,HEX[i]));
   // Points in the order the drones scan them
-  const pts=[];FL.forEach(f=>{for(let k=4;k<3+f.n;k+=2){const a=f.p[k-1],b=f.p[k];for(let i=0;i<7000;i++){const u=Math.random(),X=mix(a[0],b[0],u),Y=a[1]+(Math.random()-.5)*22.3;pts.push([mix(f.d[k-1],f.d[k],u)+Math.random()*3,X,Y,H(X,Y)])}}});pts.sort((a,b)=>a[0]-b[0]);
+  const pts=[];FL.forEach(f=>{for(let k=4;k<3+f.n;k+=2){const a=f.p[k-1],b=f.p[k];for(let i=0;i<7000;i++){const u=Math.random(),l=Math.hypot(b[0]-a[0],b[1]-a[1]),o=(Math.random()-.5)*23.1/l,X=mix(a[0],b[0],u)-(b[1]-a[1])*o,Y=mix(a[1],b[1],u)+(b[0]-a[0])*o;pts.push([mix(f.d[k-1],f.d[k],u)+Math.random()*3,X,Y,H(X,Y)])}}});pts.sort((a,b)=>a[0]-b[0]);
   const ramp=['#2b2f86','#1f77b4','#1fa187','#8fcf3c','#f6c630','#e4572e'].map(col),pv=new Float32Array(pts.length*3),pc=new Float32Array(pts.length*3);
   pts.forEach((p,i)=>{pv.set([p[1],p[3]+.7,-p[2]],i*3);const q=cl((p[3]+2)/5.6)*4.999,k=Math.floor(q),c=ramp[k].clone().lerp(ramp[k+1],q-k);pc.set([c.r,c.g,c.b],i*3)});
   const cg=new T3.BufferGeometry();cg.setAttribute('position',new T3.BufferAttribute(pv,3));cg.setAttribute('color',new T3.BufferAttribute(pc,3));
@@ -219,7 +226,7 @@ function initHero(){
   const lap=makeLaptop();lap.scale.setScalar(8.5);lap.position.copy(V(-92,-4,H(-92,-4)+1));lap.rotation.y=.35;s.add(lap);
   const dr=FL.map((f,i)=>{const g=makeDrone(HEX[i]);g.scale.setScalar(3.3);s.add(g);
     const pad=new T3.Mesh(new T3.RingGeometry(11.4,12.4,56),new T3.MeshBasicMaterial({color:col('#131b22')}));pad.rotation.x=-Math.PI/2;pad.position.copy(V(...f.h,H(...f.h)+.5));s.add(pad);
-    const cone=new T3.Mesh(new T3.ConeGeometry(12,1,40,1,true),new T3.MeshBasicMaterial({color:col('#1558d6'),transparent:true,opacity:.13,side:T3.DoubleSide,depthWrite:false}));s.add(cone);
+    const cone=new T3.Mesh(new T3.ConeGeometry(12,1,40,1,true),new T3.MeshBasicMaterial({color:col('#1558d6'),transparent:true,opacity:.13,side:T3.DoubleSide,depthWrite:false}));cone.rotation.y=Math.atan2(f.p[4][1]-f.p[3][1],f.p[4][0]-f.p[3][0]);s.add(cone);
     const drop=new T3.Mesh(cyl(.22,1,8),new T3.MeshBasicMaterial({color:col(HEX[i]),transparent:true,opacity:.6}));s.add(drop);
     const ball=Array.from({length:4},()=>{const b=new T3.Mesh(new T3.SphereGeometry(1.7,16,12),new T3.MeshBasicMaterial({color:col(HEX[i])}));s.add(b);return b});
     return{g,cone,drop,ball,f,z:ROUTES[i].z,tag:label(st,'',HEX[i])}});
@@ -313,24 +320,51 @@ $('rows').innerHTML=SAY.map(m=>m.length<2?`<h3>${m[0]}</h3>`:`<div class="row ${
 const ROW=[...document.querySelectorAll('.row')];
 function talk(s){const q=s/1.5%ROW.length,k=Math.floor(q),v=ease(cl((q-k)*1.25));ROW.forEach((r,i)=>{r.classList.toggle('on',i===k);const d=r.querySelector('i');d.style.opacity=i===k?1:0;d.style.left=(r.classList.contains('r')?1-v:v)*100+'%'})}
 
+/* ---------- States: the whole team on the ground, then each drone alone ---------- */
+const SMF=[['Bay bình thường','#1558d6','Cả đội đạt kiểm tra, có lệnh FLY, khởi động đủ rồi mới cùng bay. Quét xong thì tự về.',['c1','c2','c3','f1','h1'],['check','wait','arm','fly','home','done']],
+['Một drone lỗi','#c81e2c','Một drone không đạt hoặc không khởi động được thì cả đội ở lại mặt đất.',['s1','s3'],['check','arm','stop']],
+['Lệnh dừng trước khi bay','#c81e2c','Bấm Ctrl+C lúc này thì mọi động cơ tắt, không drone nào cất cánh.',['s1','s2','s3'],['check','wait','arm','stop']],
+['Sự cố khi đang bay','#d9480f','Mất sóng, pin yếu hoặc bay quá xa: drone tự về, không cần laptop.',['f1','h1'],['fly','home','done']],
+['Pin sắp cạn','#c81e2c','Drone hạ cánh ngay tại chỗ, kể cả khi đang trên đường về.',['l1','l2','l3'],['fly','home','land','done']]];
+// Boxes [x,y,w,h,title,text]; lines as points; labels [text,x,y,anchor]
+const SMW={W:1180,H:290,b:{check:[15,14,150,70,'Tự kiểm tra','GPS, tay điều khiển'],wait:[265,14,150,70,'Chờ lệnh','cánh quạt đứng yên'],arm:[515,14,150,70,'Khởi động','cánh quạt quay'],fly:[765,14,150,70,'Bay quét','theo đường đã nhận'],home:[1015,14,150,70,'Bay về','ở độ cao riêng'],stop:[15,206,650,70,'Không drone nào bay','tất cả tắt động cơ'],land:[765,206,150,70,'Hạ cánh tại chỗ','không về nhà'],done:[1015,206,150,70,'Đã hạ cánh','cánh quạt dừng']},
+ e:{c1:[[165,49],[265,49]],c2:[[415,49],[515,49]],c3:[[665,49],[765,49]],f1:[[915,49],[1015,49]],s1:[[90,84],[90,206]],s2:[[340,84],[340,206]],s3:[[590,84],[590,206]],l1:[[815,84],[815,206]],l2:[[1040,84],[1040,146],[865,146],[865,206]],h1:[[1115,84],[1115,206]],l3:[[915,241],[1015,241]]},
+ t:[['cả đội đạt',215,40],['gõ FLY',465,40],['đủ cả đội',715,40],['xong việc',965,40],['hoặc sự cố',965,69],['một drone lỗi',99,140,'start'],['hoặc lệnh dừng',99,159,'start'],['không gõ FLY',349,140,'start'],['hoặc lệnh dừng',349,159,'start'],['một drone lỗi',599,140,'start'],['hoặc lệnh dừng',599,159,'start'],['pin sắp cạn',806,178,'end'],['pin sắp cạn',952,138],['về tới nơi',1106,178,'end']]};
+const SMT={W:360,H:662,b:{check:[12,8,188,62,...SMW.b.check.slice(4)],wait:[12,124,188,62,...SMW.b.wait.slice(4)],arm:[12,240,188,62,...SMW.b.arm.slice(4)],fly:[12,356,188,62,...SMW.b.fly.slice(4)],home:[12,472,188,62,...SMW.b.home.slice(4)],done:[12,588,188,62,...SMW.b.done.slice(4)],stop:[250,8,98,294,'Không|drone nào|bay','khi một|drone lỗi|hoặc có|lệnh dừng'],land:[240,414,108,62,'Hạ cánh|tại chỗ','']},
+ e:{c1:[[106,70],[106,124]],c2:[[106,186],[106,240]],c3:[[106,302],[106,356]],f1:[[106,418],[106,472]],h1:[[106,534],[106,588]],s1:[[200,39],[250,39]],s2:[[200,155],[250,155]],s3:[[200,271],[250,271]],l1:[[200,387],[294,387],[294,414]],l2:[[200,503],[270,503],[270,476]],l3:[[326,476],[326,619],[200,619]]},
+ t:[['cả đội đạt',116,102,'start'],['gõ FLY',116,218,'start'],['đủ cả đội',116,334,'start'],['xong, hoặc sự cố',116,450,'start'],['về tới nơi',116,566,'start'],['pin sắp cạn',290,379],['pin sắp cạn',262,522]]};
+let sk=0,sheld=false,sdrawn='';
+$('sms').innerHTML=SMF.map((f,i)=>`<button id="sm${i}">${f[0]}</button>`).join('');
+SMF.forEach((f,i)=>$('sm'+i).onclick=()=>{sk=i;sheld=true;states(clock.sm)});
+function states(s){
+  if(!sheld&&!calm)sk=Math.floor(s/6)%SMF.length;
+  const v=$('sm'),big=v.parentNode.clientWidth>=900,A=big?SMW:SMT,F=SMF[sk],c=F[1],key=sk+(big?'w':'t');
+  if(key!==sdrawn){sdrawn=key;v.setAttribute('viewBox',`0 0 ${A.W} ${A.H}`);v.style.maxWidth=big?'':'460px';v.style.marginInline=big?'':'auto';$('smc').textContent=F[2];SMF.forEach((f,i)=>$('sm'+i).setAttribute('aria-pressed',i===sk));let o='';
+    for(const k in A.e){const act=F[3].includes(k),P=A.e[k],[a,b]=P.slice(-2),n=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/n,uy=(b[1]-a[1])/n,q=act?9:7,K=act?c:'#8d959c',B=[b[0]-ux*q,b[1]-uy*q];
+      o+=`<path d="M${[...P.slice(0,-1),B].map(p=>p.join(' ')).join('L')}" fill="none" stroke="${K}" stroke-width="${act?3:1.6}" stroke-linejoin="round"/><path d="M${b.join(' ')}L${B[0]-uy*q*.62} ${B[1]+ux*q*.62}L${B[0]+uy*q*.62} ${B[1]-ux*q*.62}z" fill="${K}"/>`}
+    for(const k in A.b){const[x,y,w,h,t,u]=A.b[k],act=F[4].includes(k),L=[...t.split('|').map(q=>[q,16,600,'#131b22']),...u.split('|').filter(Boolean).map(q=>[q,14,400,'#55606b'])];
+      o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#fff" stroke="${act?c:'#aeb3b6'}" stroke-width="${act?3:1.4}"/>`+L.map((l,i)=>`<text x="${x+w/2}" y="${y+h/2+5+(i-(L.length-1)/2)*20}" text-anchor="middle" font-size="${l[1]}" font-weight="${l[2]}" style="fill:${l[3]}">${l[0]}</text>`).join('')}
+    v.innerHTML=o+A.t.map(t=>`<text x="${t[1]}" y="${t[2]}" text-anchor="${t[3]||'middle'}" font-size="14" style="fill:#55606b">${t[0]}</text>`).join('')+'<g id="smdot"></g>'}
+  $('smdot').innerHTML=calm?'':F[3].flatMap((k,i)=>{const P=A.e[k],all=walk(P,0)[2],n=Math.max(1,Math.round(all/90));return Array.from({length:n},(_,j)=>{const q=walk(P,(s*70/Math.max(all,45)+j/n+i*.17)%1);return`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5" fill="${c}" stroke="#fff" stroke-width="2"/>`})}).join('')}
+
 /* ---------- 4. Failsafe chart: real values for drone 1 of the example survey ---------- */
 let SIDE='';const FAR=Math.max(...ROUTES[0].w.map(p=>Math.hypot(...p))),FEN=Math.round(FAR+40),RTL=ROUTES[0].z;
 const craft=(x,y,w)=>SIDE?`<image href="${SIDE}" x="${x-w/2}" y="${y-w*.25}" width="${w}" height="${w/2}"/>`:`<path d="M${x-w/2} ${y-6}h${w}M${x-w/3} ${y+6}l${w/9}-10h${w/2.2}l${w/9} 10" fill="none" stroke="#131b22" stroke-width="3"/>`;
 const EV=[['Mất sóng laptop','link'],['Mất tay điều khiển','rc'],['Pin yếu','low'],['Pin sắp cạn','crit'],['Bay quá xa','far']];
-let ev=null,ts=0,x0=90,now=0;
+let ev=null,ts=0,x0=FAR*.66,now=0;
 $('ev').innerHTML=EV.map(e=>`<button id="e-${e[1]}" aria-pressed="false">${e[0]}</button>`).join('')+'<button id="e-ok">Bay lại</button>';
-const cruise=s=>90+Math.sin(s*.6)*42;
+const cruise=s=>FAR*(.66+Math.sin(s*.6)*.31);
 const move=(e,u,s)=>{const wait={link:5,rc:1,low:1,crit:1,far:2}[e]||0;let x=e?x0:cruise(s),y=LOW,go=u-wait,st='';if(!e)return[x,y,'fly'];if(e==='far')x=mix(x0,FEN,ease(cl(u/2)));if(go<0)return[x,y,'wait'];
-  if(e==='crit')return[x,mix(LOW,0,cl(go/3)),go<3?'land':'down'];const d=x/45,a=cl(go/.9),b=cl((go-.9)/d),c=cl((go-.9-d)/2.4);return[mix(x,0,ease(b)),mix(mix(LOW,RTL,ease(a)),0,c),c<1?'home':'done']};
+  if(e==='crit')return[x,mix(LOW,0,cl(go/3)),go<3?'land':'down'];const d=x/FAR*3,a=cl(go/.9),b=cl((go-.9)/d),c=cl((go-.9-d)/2.4);return[mix(x,0,ease(b)),mix(mix(LOW,RTL,ease(a)),0,c),c<1?'home':'done']};
 const pick=e=>{x0=cruise(now);ev=e;ts=now;EV.forEach(v=>$('e-'+v[1]).setAttribute('aria-pressed',v[1]===e));acc(now)};EV.forEach(v=>$('e-'+v[1]).onclick=()=>pick(v[1]));$('e-ok').onclick=()=>pick(null);
 const grid=(X,Y,L,R,xs,ys,xl,yl)=>ys.map(v=>`<path d="M${L} ${Y(v)}H${R}" stroke="${v?'#e3e3df':'#131b22'}" stroke-width="${v?1:1.5}"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end" font-size="13">${v}</text>`).join('')+xs.map(v=>`<path d="M${X(v)} ${Y(0)}v6" stroke="#131b22"/><text x="${X(v)}" y="${Y(0)+22}" text-anchor="middle" font-size="13">${v}</text>`).join('')+`<text x="${R}" y="${Y(0)+40}" text-anchor="end" font-size="13" style="fill:#55606b">${xl}</text><text x="${L-34}" y="16" font-size="13" style="fill:#55606b">${yl}</text>`;
-function acc(s){now=s;const v=$('acc'),W=v.clientWidth||700,Q=v.clientHeight||360,L=40,R=W-18,X=q=>mix(L+34,R,(q)/190),Y=h=>mix(Q-52,40,h/45),u=calm&&ev?99:s-ts;v.setAttribute('viewBox',`0 0 ${W} ${Q}`);
+function acc(s){now=s;const v=$('acc'),W=v.clientWidth||700,Q=v.clientHeight||360,L=40,R=W-18,X=q=>mix(L+34,R,q/(FEN+13)),Y=h=>mix(Q-52,40,h/45),u=calm&&ev?99:s-ts;v.setAttribute('viewBox',`0 0 ${W} ${Q}`);
   const[x,y,st]=move(ev,u,s),bat=ev==='low'?21.5:ev==='crit'?20.9:23.6;
   const msg=st==='fly'?'Bay bình thường ở 25 m.':st==='wait'?{link:`Laptop im lặng. Chờ ${Math.max(1,Math.ceil(5-u))} giây.`,rc:'Tay điều khiển mất sóng.',low:'Pin dưới 21,6 V.',crit:'Pin dưới 21,0 V.',far:`Chạm giới hạn ${FEN} m.`}[ev]:{home:`Lên ${RTL} m, bay về điểm cất cánh, hạ cánh.`,done:'Đã về đúng điểm cất cánh.',land:'Hạ cánh ngay tại chỗ.',down:'Đã hạ cánh tại chỗ.'}[st];
-  let o=grid(X,Y,L,R,[0,50,100,150],[0,10,20,30,40],'cách điểm cất cánh (m)','độ cao (m)');
+  let o=grid(X,Y,L,R,[0,50,100,150,200,250],[0,10,20,30,40],'cách điểm cất cánh (m)','độ cao (m)');
   o+=`<path d="M${X(FEN)} 26V${Y(0)}" stroke="#c81e2c" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${X(FEN)-7}" y="34" text-anchor="end" font-size="13" style="fill:#c81e2c">giới hạn ${FEN} m</text>`;
   if(ev){let p='';for(let q=0;q<=Math.min(u,20);q+=.12){const m=move(ev,q,s);p+=`${p?'L':'M'}${X(m[0]).toFixed(1)} ${Y(m[1]).toFixed(1)}`}o+=`<path d="${p}" fill="none" stroke="#d9480f" stroke-width="2.5" stroke-linejoin="round"/>`}
-  else o+=`<path d="M${X(48)} ${Y(LOW)}H${X(132)}" stroke="#1558d6" stroke-width="2.5"/>`;
+  else o+=`<path d="M${X(FAR*.35)} ${Y(LOW)}H${X(FAR*.97)}" stroke="#1558d6" stroke-width="2.5"/>`;
   o+=`<path d="M${X(x)} ${Y(y)}V${Y(0)}" stroke="#131b22" stroke-width="1" stroke-dasharray="2 4"/>`;
   const w=cl(W*.13,74,130);o+=craft(X(x),Y(y)-w*.13,w);
   const tx=cl(X(x),L+80,R-80);o+=`<text x="${tx}" y="${Y(y)-w*.36}" text-anchor="middle" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" paint-order="stroke">${Math.round(y)} m · pin <tspan style="fill:${bat<21.6?'#c81e2c':'#0b7f6e'}">${bat.toFixed(1).replace('.',',')} V</tspan></text>`;
@@ -347,7 +381,7 @@ function bugs(s){
    const bar=(y,a,b,f)=>{const e=Math.min(b,c);return e<=a?'':`<rect x="${X(a)}" y="${y}" width="${Math.max(0,X(e)-X(a)-1.5)}" height="38" rx="3" fill="${f}"/>`};
    const nm=(y,a,b,f,t,k='#fff')=>c>mix(a,b,.8)?`<text x="${(X(a)+X(b))/2}" y="${y+24}" text-anchor="middle" font-size="13" font-weight="600" stroke="${f}" stroke-width="6" paint-order="stroke" style="fill:${k}">${t}</text>`:'';
    v.innerHTML=[0,1,2,3,4,5,6,7,8].map(a=>`<path d="M${X(a)} 52V232" stroke="#e3e3df"/><text x="${X(a)}" y="252" text-anchor="middle" font-size="13">${a}</text>`).join('')+`<text x="${R}" y="271" text-anchor="end" font-size="13" style="fill:#55606b">giây (ví dụ)</text>
-   <text x="10" y="102" font-size="14" font-weight="600">Drone 1</text><text x="10" y="172" font-size="14" font-weight="600">Drone 2</text>`+bar(78,0,6,'#1558d6')+bar(78,6,9,'#0b7f6e')+bar(148,0,2,'#dcdcd7')+bar(148,2,6,'#c81e2c')+bar(148,6,9,'#0b7f6e')+(c>=1?`<path d="M${X(1)} 44V232" stroke="#c81e2c" stroke-width="2"/><text x="${X(1)}" y="34" text-anchor="middle" font-size="14" font-weight="700" style="fill:#c81e2c">Ctrl+C</text>`:'')+`<path d="M${X(c)} 52V232" stroke="#131b22"/>`+nm(78,0,6,'#1558d6','bay')+nm(78,6,9,'#0b7f6e','quay về')+nm(148,0,2,'#dcdcd7','kiểm tra','#131b22')+nm(148,2,6,'#c81e2c','vẫn cất cánh')+nm(148,6,9,'#0b7f6e','quay về')}
+   <text x="10" y="102" font-size="14" font-weight="600">Drone 1</text><text x="10" y="172" font-size="14" font-weight="600">Drone 2</text>`+bar(78,0,3,'#dcdcd7')+bar(78,3,5.4,'#1558d6')+bar(78,5.4,9,'#0b7f6e')+bar(148,0,3,'#dcdcd7')+bar(148,3,5.4,'#55606b')+bar(148,5.4,9,'#0b7f6e')+(c>=5?`<path d="M${X(5)} 44V232" stroke="#c81e2c" stroke-width="2"/><text x="${X(5)}" y="34" text-anchor="middle" font-size="14" font-weight="700" style="fill:#c81e2c">Ctrl+C</text>`:'')+`<path d="M${X(c)} 52V232" stroke="#131b22"/>`+nm(78,0,3,'#dcdcd7','kiểm tra','#131b22')+nm(78,3,5.4,'#1558d6','cánh quay')+nm(78,5.4,9,'#0b7f6e','đã tắt')+nm(148,0,3,'#dcdcd7','kiểm tra','#131b22')+nm(148,3,5.4,'#55606b','khởi động')+nm(148,5.4,9,'#0b7f6e','đã tắt')}
 }
 
 /* ---------- Start; one clock for what is on screen ---------- */
@@ -356,11 +390,11 @@ if(GL)try{
   initHero();initModel();
 }catch(e){GL=false;console.warn(e)}
 if(!GL){$('stage').style.cssText='height:auto;min-height:0;margin:0;padding:20px 5vw';$('stage').textContent='Trình duyệt này không hiện được hình 3D. Các phần bên dưới vẫn xem bình thường.';document.querySelectorAll('#posts img').forEach(e=>e.remove());if(!model)$('model').innerHTML='<p style="padding:24px;line-height:2">'+PART.map(p=>`<b>${p[1]}</b>: ${p[2]}${p[3]?' (chưa làm)':''}`).join('<br>')+'</p>'}
-const SC={hero:0,arch:arch,model:parts,talk:talk,acc:acc,ra:bugs},seen={},clock={arch:0,model:0,talk:0,acc:0,ra:0};
-fly(T);arch(0);parts(1);talk(.6);acc(0);bugs(3);
+const SC={hero:0,arch:arch,model:parts,talk:talk,sm:states,acc:acc,ra:bugs},seen={},clock={arch:0,model:0,talk:0,sm:0,acc:0,ra:0};
+fly(T);arch(0);states(0);parts(1);talk(.6);acc(0);bugs(3);
 const eye=new IntersectionObserver(l=>l.forEach(e=>seen[e.target.id]=e.isIntersecting));[...Object.keys(SC)].forEach(i=>eye.observe($(i)));
 const ro=new ResizeObserver(()=>{acc(now);bugs(clock.ra||3)});ro.observe($('acc'));
-const ra2=new ResizeObserver(()=>arch(clock.arch));ra2.observe($('arch').parentNode);
+const ra2=new ResizeObserver(()=>{arch(clock.arch);states(clock.sm)});ra2.observe($('arch').parentNode);
 let last=0;
 function tick(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;if(on&&seen.hero){T=(T+dt)%ALL;fly(T)}
   if(!calm)for(const k in clock)if(seen[k]){clock[k]+=dt;SC[k](clock[k])}requestAnimationFrame(tick)}
