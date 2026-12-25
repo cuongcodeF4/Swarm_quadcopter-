@@ -7,7 +7,7 @@ name = "swarm-survey"
 version = "0.1.0"
 description = "Plan, upload and supervise LiDAR survey missions for one or more ArduPilot drones"
 requires-python = ">=3.11"
-dependencies = ["pymavlink>=2.4.41"]
+dependencies = ["pymavlink>=2.4.41", "pyserial"]
 
 [project.optional-dependencies]
 dev = ["pytest", "numpy"]
