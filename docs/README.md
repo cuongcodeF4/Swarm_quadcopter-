@@ -13,6 +13,7 @@ explain how the system works, how to fly it, and why it was built this way.
 | [Operations](operations.md) | Fly a survey, and handle errors in the field |
 | [Requirements and tests](requirements.md) | Check what is required, and which test proves it |
 | [Design decisions](decisions.md) | Learn why the main choices were made |
+| [3D simulation](../sim/README.md) | Fly the mission in Gazebo and check the simulated LiDAR map |
 
 For a visual version, open [technical-overview.html](drone_artifact/technical-overview.html) in a browser. It works offline.
 
@@ -21,6 +22,7 @@ For a visual version, open [technical-overview.html](drone_artifact/technical-ov
 | Part | Status |
 |---|---|
 | Planning, upload, read-back, flight supervision | Works in the ArduPilot simulator |
+| LiDAR map of known hills | Works in the Gazebo simulator, with exact drone positions |
 | Flight on a real drone | Not done yet |
 | LiDAR and GNSS recording on the Raspberry Pi | Planned, no code yet |
 | Parts still to choose | F9P board, base station or correction service, battery, radio control, telemetry radio |

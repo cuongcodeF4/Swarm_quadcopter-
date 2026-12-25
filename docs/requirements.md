@@ -40,6 +40,25 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | F4 | The drone returns on low battery | Simulator: `test_drone_returns_on_low_battery` |
 | F5 | Ctrl+C in flight brings the drone home | Simulator: `test_ctrl_c_in_flight_brings_the_drone_home` |
 
+## 3D simulation and map check
+
+These cover the code in [sim/](../sim/README.md) that records a simulated LiDAR in Gazebo and compares the
+map with the known ground.
+
+| ID | Requirement | Proof |
+|---|---|---|
+| S1 | The launch area is flat, and the hills stay below the survey height | `test_launch_area_is_flat_and_hills_stay_below_the_survey_height` |
+| S2 | The 3D ground matches the height formula used for checking | `test_mesh_matches_the_height_function` |
+| S3 | Each point is placed with the drone's pose at the moment of the scan | `test_points_are_placed_with_the_pose_at_the_moment_of_the_scan`, `test_quaternion_sign_does_not_matter` |
+| S4 | The LiDAR axis points forward, so its circle sweeps across the flight line | `test_mount_is_read_from_the_drone_model` |
+| S5 | The report gives the height error and the covered share of the area | `test_report_measures_height_error_and_coverage` |
+| S6 | The map file holds every point | `test_ply_file_holds_every_point` |
+
+The Gazebo flight itself is started by hand and is not part of the test suite. `sim/README.md` reports one
+complete flight that covered the whole 100 × 75 m area with about 6 cm RMS height error. **This is not the
+accuracy of the real system:** the points use the drone's exact simulated position, without GNSS, attitude
+or timing errors.
+
 ## Not proven
 
 | Gap | Why it matters |
@@ -49,14 +68,14 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | Radio control loss, fence and critical battery reactions | Each worked in one simulator flight on 2026-12-25, but no test in the suite covers them |
 | Behaviour with a real radio link: delay, lost messages | The simulator uses a perfect local connection |
 | Wind, real GPS errors, real battery | Needs flight tests |
-| LiDAR recording, time sync and map accuracy | Not written yet, and no accuracy target has been set |
+| LiDAR recording on the Raspberry Pi, time sync and real map accuracy | Not written yet, and no accuracy target has been set. The Gazebo result above does not cover them |
 
 ## Running the tests
 
 | Command | What it runs | Time |
 |---|---|---|
-| `.venv/bin/pytest tests/unit` | 24 tests, no simulator | Under a second |
+| `.venv/bin/pytest tests/unit` | 31 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 37 tests, simulator tests side by side | About 30 seconds |
+| `./scripts/test.sh` | All 44 tests, simulator tests side by side | About 30 seconds |
 
-On 2026-12-25 all 37 tests passed at commit `2c919f7`. Without the simulator, the tests that need it are skipped, not failed.
+On 2026-12-25 all 44 tests passed at commit `915d556`. Without the simulator, the tests that need it are skipped, not failed.
