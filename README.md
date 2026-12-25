@@ -10,6 +10,8 @@ onboard computer fails, the drone still comes home by itself.
 **Status:** planning, upload and flight supervision work in the ArduPilot simulator.
 Nothing here has flown on a real drone yet, and LiDAR recording is not written yet.
 
+Architecture, hardware, safety and field instructions are in [docs/](docs/README.md).
+
 ## Layout
 
 | Path | Content |

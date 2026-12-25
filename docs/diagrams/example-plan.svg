@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1110 475" font-family="sans-serif">
+<rect width="1110" height="475" fill="#ffffff"/>
+<text x="30.0" y="34.0" fill="#1f2937" font-size="15" text-anchor="start" font-weight="bold">Seen from above</text>
+<polyline points="49.7,354.9 330.3,354.9 330.3,84.4 49.7,84.4 49.7,354.9" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<polyline points="190.0,400.0 49.7,339.9" fill="none" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<polyline points="330.3,279.8 190.0,400.0" fill="none" stroke="#0f766e" stroke-width="1.2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<polyline points="49.7,339.9 330.3,339.9 330.3,309.8 49.7,309.8 49.7,279.8 330.3,279.8" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round"/>
+<circle cx="49.7" cy="339.9" r="4.5" fill="#0f766e"/>
+<polyline points="190.0,400.0 49.7,249.7" fill="none" stroke="#c2410c" stroke-width="1.2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<polyline points="330.3,189.6 190.0,400.0" fill="none" stroke="#c2410c" stroke-width="1.2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<polyline points="49.7,249.7 330.3,249.7 330.3,219.7 49.7,219.7 49.7,189.6 330.3,189.6" fill="none" stroke="#c2410c" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round"/>
+<circle cx="49.7" cy="249.7" r="4.5" fill="#c2410c"/>
+<polyline points="190.0,400.0 49.7,159.5" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<polyline points="330.3,99.4 190.0,400.0" fill="none" stroke="#6d28d9" stroke-width="1.2" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<polyline points="49.7,159.5 330.3,159.5 330.3,129.5 49.7,129.5 49.7,99.4 330.3,99.4" fill="none" stroke="#6d28d9" stroke-width="2.5" stroke-dasharray="" stroke-linejoin="round"/>
+<circle cx="49.7" cy="159.5" r="4.5" fill="#6d28d9"/>
+<rect x="184.0" y="394.0" width="12" height="12" fill="#1f2937"/>
+<text x="204.0" y="405.0" fill="#1f2937" font-size="13" text-anchor="start" font-weight="normal">launch point</text>
+<text x="470.0" y="34.0" fill="#1f2937" font-size="15" text-anchor="start" font-weight="bold">Heights above the launch point</text>
+<polyline points="500.0,400.0 960.0,400.0" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="" stroke-linejoin="round"/>
+<polyline points="520.0,400.0 520.0,190.0 620.0,190.0 620.0,250.0 680.0,250.0 680.0,190.0 940.0,190.0 940.0,400.0" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="970.0" y="194.0" fill="#0f766e" font-size="13" text-anchor="start" font-weight="bold">drone 1: 35 m</text>
+<polyline points="532.0,400.0 532.0,160.0 710.0,160.0 710.0,250.0 770.0,250.0 770.0,160.0 928.0,160.0 928.0,400.0" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="970.0" y="164.0" fill="#c2410c" font-size="13" text-anchor="start" font-weight="bold">drone 2: 40 m</text>
+<polyline points="544.0,400.0 544.0,130.0 800.0,130.0 800.0,250.0 860.0,250.0 860.0,130.0 916.0,130.0 916.0,400.0" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-dasharray="" stroke-linejoin="round"/>
+<text x="970.0" y="134.0" fill="#6d28d9" font-size="13" text-anchor="start" font-weight="bold">drone 3: 45 m</text>
+<text x="970.0" y="254.0" fill="#1f2937" font-size="13" text-anchor="start" font-weight="normal">survey: 25 m</text>
+<text x="970.0" y="404.0" fill="#1f2937" font-size="13" text-anchor="start" font-weight="normal">ground</text>
+<text x="30.0" y="455.0" fill="#6b7280" font-size="12" text-anchor="start" font-weight="normal">solid: survey lines</text>
+<text x="190.0" y="455.0" fill="#6b7280" font-size="12" text-anchor="start" font-weight="normal">dotted: flight to and from the block</text>
+<text x="450.0" y="455.0" fill="#6b7280" font-size="12" text-anchor="start" font-weight="normal">dot: start of the block</text>
+</svg>

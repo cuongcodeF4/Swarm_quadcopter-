@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "swarm_survey: software components",
+    "output": "software-components.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/cuongcodeF4/Swarm_quadcopter-.git",
+      "revision": "2c919f7cf0ed6d3b574670df8a0d0f61e3a40487"
+    },
+    "legend": {
+      "entries": {
+        "backend": {
+          "label": "Module"
+        },
+        "database": {
+          "label": "Files"
+        },
+        "external": {
+          "label": "Outside the package"
+        },
+        "messagebus": {
+          "label": "Library"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "files",
+      "type": "database",
+      "label": "TOML files",
+      "sublabel": "survey and fleet",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "config/survey.example.toml",
+          "line": 1,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "cfg",
+      "type": "backend",
+      "label": "config",
+      "sublabel": "load and check",
+      "pos": [
+        330,
+        60
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/config.py",
+          "line": 34,
+          "end_line": 64
+        }
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "cli",
+      "sublabel": "plan, upload, fly",
+      "pos": [
+        330,
+        220
+      ],
+      "size": [
+        150,
+        90
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/cli.py",
+          "line": 34,
+          "end_line": 80
+        }
+      ]
+    },
+    {
+      "id": "planner",
+      "type": "backend",
+      "label": "planner",
+      "sublabel": "area to routes",
+      "pos": [
+        330,
+        410
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/planner.py",
+          "line": 34,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "vehicle",
+      "type": "backend",
+      "label": "vehicle",
+      "sublabel": "one drone, one link",
+      "pos": [
+        680,
+        220
+      ],
+      "size": [
+        170,
+        90
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/vehicle.py",
+          "line": 90,
+          "end_line": 103
+        }
+      ]
+    },
+    {
+      "id": "mission",
+      "type": "backend",
+      "label": "mission",
+      "sublabel": "items and safety settings",
+      "pos": [
+        680,
+        410
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/mission.py",
+          "line": 21,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "mav",
+      "type": "messagebus",
+      "label": "pymavlink",
+      "sublabel": "MAVLink 2 messages",
+      "pos": [
+        980,
+        233
+      ],
+      "size": [
+        150,
+        64
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/vehicle.py",
+          "line": 61,
+          "end_line": 64
+        }
+      ]
+    },
+    {
+      "id": "fc",
+      "type": "external",
+      "label": "Flight controller",
+      "sublabel": "ArduPilot Copter",
+      "pos": [
+        980,
+        410
+      ],
+      "size": [
+        150,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Python package swarm_survey",
+      "wraps": [
+        "cfg",
+        "cli",
+        "planner",
+        "vehicle",
+        "mission"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "files-cfg",
+      "from": "files",
+      "to": "cfg",
+      "label": "read"
+    },
+    {
+      "id": "cfg-cli",
+      "from": "cfg",
+      "to": "cli",
+      "label": "Survey, Drone"
+    },
+    {
+      "id": "planner-cli",
+      "from": "planner",
+      "to": "cli",
+      "label": "Routes"
+    },
+    {
+      "id": "cli-vehicle",
+      "from": "cli",
+      "to": "vehicle",
+      "label": "prepare, start, supervise",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mission-vehicle",
+      "from": "mission",
+      "to": "vehicle",
+      "label": "Items, parameters",
+      "labelDy": -20
+    },
+    {
+      "id": "vehicle-mav",
+      "from": "vehicle",
+      "to": "mav",
+      "label": "send, receive",
+      "variant": "emphasis",
+      "direction": "both"
+    },
+    {
+      "id": "mav-fc",
+      "from": "mav",
+      "to": "fc",
+      "label": "UDP, TCP or serial",
+      "variant": "emphasis",
+      "direction": "both"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Not drawn: geometry",
+      "items": [
+        "Coordinate helpers used by every module above",
+        "It depends on nothing else in the package"
+      ]
+    }
+  ]
+}

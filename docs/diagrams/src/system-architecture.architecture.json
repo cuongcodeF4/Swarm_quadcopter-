@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Swarm survey: system architecture",
+    "output": "system-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/cuongcodeF4/Swarm_quadcopter-.git",
+      "revision": "2c919f7cf0ed6d3b574670df8a0d0f61e3a40487"
+    },
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Person or sensor"
+        },
+        "backend": {
+          "label": "Computer running software"
+        },
+        "database": {
+          "label": "Files"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "operator",
+      "type": "external",
+      "label": "Operator",
+      "sublabel": "confirms with FLY",
+      "pos": [
+        40,
+        250
+      ],
+      "size": [
+        130,
+        70
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/cli.py",
+          "line": 57,
+          "end_line": 59
+        }
+      ]
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "label": "Survey and fleet files",
+      "sublabel": "TOML, one block per drone",
+      "pos": [
+        310,
+        90
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sources": [
+        {
+          "path": "config/fleet.toml",
+          "line": 1,
+          "end_line": 7
+        }
+      ]
+    },
+    {
+      "id": "tool",
+      "type": "backend",
+      "label": "swarm-survey",
+      "sublabel": "plan, upload, supervise",
+      "pos": [
+        310,
+        250
+      ],
+      "size": [
+        180,
+        70
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/cli.py",
+          "line": 34,
+          "end_line": 64
+        }
+      ]
+    },
+    {
+      "id": "pilot",
+      "type": "external",
+      "label": "Safety pilot",
+      "sublabel": "radio control, one per drone",
+      "pos": [
+        310,
+        410
+      ],
+      "size": [
+        180,
+        64
+      ],
+      "sources": [
+        {
+          "path": "README.md",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "type": "external",
+      "label": "GPS M10",
+      "sublabel": "position for flight only",
+      "pos": [
+        680,
+        90
+      ],
+      "size": [
+        180,
+        64
+      ]
+    },
+    {
+      "id": "fc",
+      "type": "backend",
+      "label": "Flight controller",
+      "sublabel": "Pixhawk 6C, ArduPilot 4.7+",
+      "pos": [
+        680,
+        250
+      ],
+      "size": [
+        180,
+        70
+      ],
+      "sources": [
+        {
+          "path": "src/swarm_survey/mission.py",
+          "line": 33,
+          "end_line": 57
+        }
+      ]
+    },
+    {
+      "id": "lidar",
+      "type": "external",
+      "label": "LiDAR",
+      "sublabel": "Livox Mid-360",
+      "pos": [
+        960,
+        90
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "f9p",
+      "type": "external",
+      "label": "Survey GNSS",
+      "sublabel": "F9P class, RTK or PPK",
+      "pos": [
+        1290,
+        253
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "pi",
+      "type": "backend",
+      "label": "Recorder",
+      "sublabel": "Raspberry Pi 5",
+      "pos": [
+        960,
+        250
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "data",
+      "type": "database",
+      "label": "Survey data",
+      "sublabel": "point cloud, raw GNSS",
+      "pos": [
+        960,
+        410
+      ],
+      "size": [
+        170,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Ground station computer",
+      "wraps": [
+        "config",
+        "tool"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "LiDAR payload: planned, not written yet",
+      "wraps": [
+        "lidar",
+        "f9p",
+        "pi",
+        "data"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Drone: one of these per [[drones]] entry",
+      "wraps": [
+        "m10",
+        "fc",
+        "lidar",
+        "f9p",
+        "pi",
+        "data"
+      ],
+      "pad": 44
+    }
+  ],
+  "connections": [
+    {
+      "id": "op-tool",
+      "from": "operator",
+      "to": "tool",
+      "label": "commands",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cfg-tool",
+      "from": "config",
+      "to": "tool",
+      "label": "read"
+    },
+    {
+      "id": "tool-fc",
+      "from": "tool",
+      "to": "fc",
+      "label": "MAVLink",
+      "direction": "both",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pilot-fc",
+      "from": "pilot",
+      "to": "fc",
+      "label": "manual takeover",
+      "variant": "security",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "m10-fc",
+      "from": "m10",
+      "to": "fc",
+      "label": "position"
+    },
+    {
+      "id": "f9p-lidar",
+      "from": "f9p",
+      "to": "lidar",
+      "label": "time sync",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "right",
+      "via": [
+        [
+          1375,
+          122
+        ]
+      ]
+    },
+    {
+      "id": "lidar-pi",
+      "from": "lidar",
+      "to": "pi",
+      "label": "points",
+      "variant": "dashed"
+    },
+    {
+      "id": "f9p-pi",
+      "from": "f9p",
+      "to": "pi",
+      "label": "raw GNSS",
+      "variant": "dashed"
+    },
+    {
+      "id": "pi-data",
+      "from": "pi",
+      "to": "data",
+      "label": "write",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "The mission runs on the drone",
+      "items": [
+        "If the ground station, radio link or payload fails, the flight controller brings the drone home"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "One drone or many",
+      "items": [
+        "Everything right of MAVLink is repeated per drone",
+        "Each drone has its own link, mission and transit altitude"
+      ]
+    }
+  ]
+}

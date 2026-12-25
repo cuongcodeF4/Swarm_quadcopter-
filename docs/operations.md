@@ -1,0 +1,77 @@
+# Operations
+
+For the operator and the safety pilots. **The system has only flown in a simulator.** Treat every
+flight as a test flight, and read the [known risks](mission-and-safety.md#known-risks) first.
+
+## Once per drone
+
+- [ ] ArduPilot Copter 4.7 or newer installed, all sensors calibrated, radio control calibrated
+- [ ] `MAV_SYSID` set to the drone's `id` in the fleet file
+- [ ] Battery monitor set up, and its voltage compared with a multimeter
+- [ ] Manual flight tested, including taking over from an automatic mode
+- [ ] Returns by itself when the radio control is switched off, tested low and close
+
+## At the desk
+
+- [ ] Area is flat, open and free of obstacles up to the transit altitude
+- [ ] Permission to fly there, and the height limit is respected
+- [ ] Survey file filled in, and the plan looks right:
+
+```bash
+.venv/bin/swarm-survey plan my-field.toml config/fleet.toml
+```
+
+## In the field
+
+1. Put the drone at the launch point. Fly one drone at a time for now.
+2. Each pilot switches on the radio control and is ready to take over.
+3. Connect the battery and wait for a GPS position.
+4. Close Mission Planner, or keep in mind that Ctrl+C will then not bring the drone back.
+5. Write and check the mission without starting it:
+
+   ```bash
+   .venv/bin/swarm-survey upload my-field.toml config/fleet.toml
+   ```
+
+6. Clear the area, then start:
+
+   ```bash
+   .venv/bin/swarm-survey fly my-field.toml config/fleet.toml
+   ```
+
+7. Check the plan on the screen again. Type `FLY` only when the propellers are clear.
+8. Watch the drone, not only the screen. A status line appears at every mode change and every 10 seconds.
+9. After landing, wait until the propellers stop, then disconnect the battery.
+
+## Stopping a flight
+
+| Situation | Action |
+|---|---|
+| Danger, now | **Take over with the radio control** |
+| Bring it home calmly | RTL on the radio control |
+| The radio control does not work | Ctrl+C. The drone returns after about 5 seconds, if no other ground station is connected |
+
+Ctrl+C is the slowest way, and it does not stop a drone that is
+[still waiting to arm](mission-and-safety.md#2-ctrlc-does-not-stop-a-drone-that-is-still-waiting-to-arm).
+
+## Messages
+
+| Message | Cause | Action |
+|---|---|---|
+| `no heartbeat on ...` | Drone off, wrong address, or wrong `id` | Check power, `connection`, `baud` and `MAV_SYSID` |
+| `cannot open ...` | Port missing or in use | Check the cable, close other programs |
+| `parameter ... not found` | ArduPilot older than 4.7 | Update the firmware |
+| `BATT_MONITOR is 0` | Battery monitor not set up | Set it up on the flight controller |
+| `is ... m from the planned launch point` | Wrong survey file, or wrong place | Move the drone or correct `launch` |
+| `no GPS position` | No satellites yet | Wait under open sky and try again |
+| `not ready to arm`, followed by reasons | Pre-arm checks failed | Solve the listed reasons. Do not switch the checks off |
+| `mission item ... differs from the plan` | Upload went wrong | Run `upload` again. Do not fly if it repeats |
+| `needs ... minutes, limit is ...` | Area too large | Use a smaller area |
+| `LINK LOST` | No position for 5 seconds | Watch the drone. It returns by itself |
+| `NOT AT THE LAUNCH POINT` | Landed more than 5 m away | Go to the printed position. Find the reason before the next flight |
+| `survey NOT COMPLETE` | Returned early | Find the reason, then plan the rest as a new survey |
+
+## After a flight
+
+Keep the survey file, the program's output and the flight controller's log together. The program
+does not save its output, so copy it from the terminal.

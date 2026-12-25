@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Drone hardware: block diagram",
+    "output": "hardware-blocks.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": {
+          "label": "Sensor or radio"
+        },
+        "backend": {
+          "label": "Computer"
+        },
+        "cloud": {
+          "label": "Power"
+        },
+        "frontend": {
+          "label": "Propulsion"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "battery",
+      "type": "cloud",
+      "label": "Battery",
+      "sublabel": "6S LiPo, model open",
+      "pos": [
+        40,
+        220
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "pm",
+      "type": "cloud",
+      "label": "Power module",
+      "sublabel": "Holybro PM02",
+      "pos": [
+        290,
+        220
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "fc",
+      "type": "backend",
+      "label": "Pixhawk 6C",
+      "sublabel": "flight controller",
+      "pos": [
+        580,
+        220
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "m10",
+      "type": "external",
+      "label": "GPS M10",
+      "sublabel": "GNSS and compass",
+      "pos": [
+        580,
+        60
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "telem",
+      "type": "external",
+      "label": "Telemetry radio",
+      "sublabel": "model open",
+      "pos": [
+        920,
+        60
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "rc",
+      "type": "external",
+      "label": "RC receiver",
+      "sublabel": "model open",
+      "pos": [
+        920,
+        223
+      ],
+      "size": [
+        160,
+        64
+      ]
+    },
+    {
+      "id": "pdb",
+      "type": "cloud",
+      "label": "Power distribution",
+      "sublabel": "X650 board",
+      "pos": [
+        290,
+        400
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "esc",
+      "type": "frontend",
+      "label": "ESCs and motors",
+      "sublabel": "X650, four arms",
+      "pos": [
+        580,
+        400
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "supply",
+      "type": "cloud",
+      "label": "Payload supply",
+      "sublabel": "regulators, open",
+      "pos": [
+        290,
+        650
+      ],
+      "size": [
+        150,
+        70
+      ]
+    },
+    {
+      "id": "pi",
+      "type": "backend",
+      "label": "Raspberry Pi 5",
+      "sublabel": "recorder, planned",
+      "pos": [
+        580,
+        650
+      ],
+      "size": [
+        170,
+        70
+      ]
+    },
+    {
+      "id": "lidar",
+      "type": "external",
+      "label": "Livox Mid-360",
+      "sublabel": "LiDAR with IMU",
+      "pos": [
+        920,
+        650
+      ],
+      "size": [
+        160,
+        70
+      ]
+    },
+    {
+      "id": "f9p",
+      "type": "external",
+      "label": "F9P receiver",
+      "sublabel": "RTK or PPK, board open",
+      "pos": [
+        920,
+        510
+      ],
+      "size": [
+        160,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "LiDAR payload: planned",
+      "wraps": [
+        "pi",
+        "lidar",
+        "f9p"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "bat-pm",
+      "from": "battery",
+      "to": "pm",
+      "label": "XT60",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pm-fc",
+      "from": "pm",
+      "to": "fc",
+      "label": "5 V, V and I",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pm-pdb",
+      "from": "pm",
+      "to": "pdb",
+      "label": "battery",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pdb-esc",
+      "from": "pdb",
+      "to": "esc",
+      "label": "battery",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fc-esc",
+      "from": "fc",
+      "to": "esc",
+      "label": "motor signals"
+    },
+    {
+      "id": "m10-fc",
+      "from": "m10",
+      "to": "fc",
+      "label": "GPS1"
+    },
+    {
+      "id": "telem-fc",
+      "from": "telem",
+      "to": "fc",
+      "label": "TELEM1",
+      "direction": "both",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "rc-fc",
+      "from": "rc",
+      "to": "fc",
+      "label": "RC input"
+    },
+    {
+      "id": "pdb-supply",
+      "from": "pdb",
+      "to": "supply",
+      "label": "battery",
+      "variant": "dashed"
+    },
+    {
+      "id": "supply-pi",
+      "from": "supply",
+      "to": "pi",
+      "label": "5 V, 5 A",
+      "variant": "dashed"
+    },
+    {
+      "id": "supply-lidar",
+      "from": "supply",
+      "to": "lidar",
+      "label": "12 V",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [
+        [
+          365,
+          764
+        ],
+        [
+          1000,
+          764
+        ]
+      ]
+    },
+    {
+      "id": "lidar-pi",
+      "from": "lidar",
+      "to": "pi",
+      "label": "Ethernet",
+      "variant": "dashed",
+      "direction": "both"
+    },
+    {
+      "id": "f9p-lidar",
+      "from": "f9p",
+      "to": "lidar",
+      "label": "PPS, GPRMC",
+      "variant": "dashed"
+    },
+    {
+      "id": "f9p-pi",
+      "from": "f9p",
+      "to": "pi",
+      "label": "raw GNSS",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "top"
+    }
+  ]
+}
