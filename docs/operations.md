@@ -74,6 +74,7 @@ up to a minute to end.
 | `would fly ... m apart` | Lines of two drones too close together | Use a larger `line_spacing_m` or fewer drones |
 | `on its way out` | A drone would pass another lane too closely | Move the drone or `launch`, or use fewer drones |
 | `not started` | The drone before it did not reach its lane, or Ctrl+C | Find the reason with the first drone |
+| `WARNING: drone ... and drone ... are ... m apart` | One of them left its lane, or a GPS error | **Take over with the radio control** and fly them apart |
 | `LINK LOST` | No position for 5 seconds | Watch the drone. It returns by itself |
 | `connection lost` | Radio unplugged, or the network connection was closed | In flight: watch the drone, it returns by itself. The program no longer follows it |
 | `NOT AT ITS LANDING POINT` | Landed more than 5 m from its landing point. For a single drone that is where it took off | Go to the printed position. Find the reason before the next flight |

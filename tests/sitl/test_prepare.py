@@ -33,7 +33,9 @@ def test_a_waypoint_stored_in_another_place_is_refused(sitl, monkeypatch, coordi
     (route,) = plan(SURVEY, 1)
     upload = Vehicle.upload
 
-    def upload_with_an_error(self, items):
+    def upload_with_an_error(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
+        if kind != mav.MAV_MISSION_TYPE_MISSION:
+            return upload(self, items, kind)
         moved = dataclasses.replace(items[4], **{coordinate: getattr(items[4], coordinate) + 0.0001})
         upload(self, [*items[:4], moved, *items[5:]])
 

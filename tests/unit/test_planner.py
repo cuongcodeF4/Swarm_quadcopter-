@@ -4,7 +4,7 @@ import pytest
 
 from swarm_survey.config import Survey
 from swarm_survey.geometry import LocalFrame
-from swarm_survey.planner import PlanError, check_starts, plan
+from swarm_survey.planner import PlanError, allowed_areas, check_starts, plan
 
 ORIGIN = (21.0, 105.8)
 FRAME = LocalFrame(*ORIGIN)
@@ -128,6 +128,7 @@ def test_impossible_plans_are_refused(changes, drones, message):
 # --- keeping several drones apart -----------------------------------------
 
 LAYOUTS = [  # corners of the area, launch point
+    ([(-103.9, 33.4), (103.9, 33.4), (103.9, 233.8), (-103.9, 233.8)], (0, 0)),  # config/survey.example.toml
     ([(-104, 33), (104, 33), (104, 233), (-104, 233)], (0, 0)),
     ([(-104, 33), (104, 33), (104, 233), (-104, 233)], (-104, 10)),
     ([(-150, 10), (150, 10), (150, 110), (-150, 110)], (0, 0)),
@@ -135,6 +136,7 @@ LAYOUTS = [  # corners of the area, launch point
     ([(-104, -100), (104, -100), (104, 100), (-104, 100)], (0, 0)),  # launch inside the area
     (TRAPEZOID, (150, -20)),
     (ROTATED, (0, -30)),
+    ([(0, 0), (60, 0), (60, 200), (0, 200)], (102, -18)),  # a return during the way out matters here
 ]
 
 
@@ -218,3 +220,66 @@ def test_an_area_that_nobody_can_fly_is_refused_at_once():
     typo = [(0, 0), (200, 0), (200, 100), (0, -2_000_000)]
     with pytest.raises(PlanError, match="check the corners"):
         plan(survey(typo), 3)
+
+
+def margin_inside(p, areas):
+    """Metres between p and the edge of the area it is deepest in; negative outside all of them."""
+    def depth(corners):
+        d = min(distance_to_segment(p, a, b) for a, b in zip(corners, corners[1:] + corners[:1]))
+        return d if inside(p, corners) else -d
+    return max(depth([FRAME.to_xy(*c) for c in corners]) for corners in areas)
+
+
+@pytest.mark.parametrize("corners, launch", LAYOUTS)
+@pytest.mark.parametrize("drones", [1, 3])
+def test_the_flight_and_every_return_stay_inside_the_allowed_areas(corners, launch, drones):
+    for number, route in enumerate(plan(survey(corners, launch_m=launch), drones)):
+        start = launch[0] + 3 * number, launch[1]  # in a row
+        areas = allowed_areas(route, FRAME.to_latlon(*start))
+        landing = FRAME.to_xy(*route.landing) if route.landing else start
+        points = [start, *to_metres(route), landing]
+        for a, b in zip(points, points[1:]):
+            for step in range(11):
+                here = a[0] + (b[0] - a[0]) * step / 10, a[1] + (b[1] - a[1]) * step / 10
+                for back in (0, 0.25, 0.5, 0.75, 1):
+                    on_return = here[0] + (landing[0] - here[0]) * back, here[1] + (landing[1] - here[1]) * back
+                    assert margin_inside(on_return, areas) >= 4.5, (number, here, on_return)
+
+
+@pytest.mark.parametrize("corners, launch, spacing", [(*layout, 25.0) for layout in LAYOUTS] + [(RECTANGLE, (100, -40), 10.0)])
+def test_the_allowed_areas_of_two_lanes_do_not_overlap(corners, launch, spacing):
+    routes = plan(survey(corners, launch_m=launch, line_spacing_m=spacing), 3)
+    lanes = [allowed_areas(route, FRAME.to_latlon(*launch))[0] for route in routes]
+    for i, a in enumerate(lanes):
+        for b in lanes[:i]:
+            assert all(margin_inside(FRAME.to_xy(*corner), [b]) <= 0.01 for corner in a)
+            assert all(margin_inside(FRAME.to_xy(*corner), [a]) <= 0.01 for corner in b)
+
+
+@pytest.mark.parametrize("corners, launch", LAYOUTS)
+@pytest.mark.parametrize("drones", [2, 3, 4])
+@pytest.mark.parametrize("direction", [0, 45, 90, 135])
+def test_a_plan_works_for_every_row_of_drones_at_the_launch_point(corners, launch, drones, direction):
+    routes = plan(survey(corners, launch_m=launch), drones)
+    along = math.cos(math.radians(direction)), math.sin(math.radians(direction))
+    for places in (range(drones), reversed(range(drones))):
+        offsets = [3 * (place - (drones - 1) / 2) for place in places]
+        check_starts(
+            routes, [FRAME.to_latlon(launch[0] + d * along[0], launch[1] + d * along[1]) for d in offsets]
+        )
+
+
+@pytest.mark.parametrize("corners, launch", LAYOUTS)
+@pytest.mark.parametrize("drones", [2, 3, 4])
+def test_a_return_during_the_way_out_stays_away_from_lanes_in_use(corners, launch, drones):
+    routes = sorted(plan(survey(corners, launch_m=launch), drones), key=lambda route: route.start_s)
+    for i, route in enumerate(routes):
+        first, landing = to_metres(route)[0], FRAME.to_xy(*route.landing)
+        for other in routes[:i]:
+            path = [*to_metres(other), FRAME.to_xy(*other.landing)]
+            for out in range(11):
+                here = [a + (b - a) * out / 10 for a, b in zip(launch, first)]
+                for back in range(11):
+                    p = [a + (b - a) * back / 10 for a, b in zip(here, landing)]
+                    nearest = min(distance_to_segment(p, a, b) for a, b in zip(path, path[1:]) if a != b)
+                    assert nearest >= 9.9, (i, p)

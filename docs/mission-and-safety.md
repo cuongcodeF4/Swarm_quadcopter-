@@ -71,7 +71,7 @@ The list is `safety_params()` in [mission.py](../src/swarm_survey/mission.py).
 | Radio control lost | Return | 1.2 s | `FS_THR_ENABLE` = 1 |
 | Battery low | Return | 10.5 s | `BATT_LOW_VOLT` from `fleet.toml`, `BATT_FS_LOW_ACT` = 2, `BATT_LOW_TIMER` = 10 |
 | Battery critical | Land where it is | 10.3 s | `BATT_CRT_VOLT` from `fleet.toml`, `BATT_FS_CRT_ACT` = 1, `BATT_LOW_TIMER` = 10 |
-| Too high, too far away, or across the border of a zone drawn on the drone | Return | 0.2 s | `FENCE_ENABLE` = 1, `FENCE_TYPE` = 7, `FENCE_ACTION` = 1 |
+| Too high, too far away, outside the allowed area, or in a no-fly zone | Return | 0.2 s | `FENCE_ENABLE` = 1, `FENCE_TYPE` = 7, `FENCE_ACTION` = 1 |
 | Battery not full enough before take-off | Does not arm | | `BATT_ARM_VOLT` from `fleet.toml` |
 | Any pre-arm check fails | Does not arm | | `ARMING_SKIPCHK` = 0 |
 
@@ -85,6 +85,7 @@ Other values:
 |---|---|---|
 | `FENCE_ALT_MAX` | `max_altitude_m` | Highest altitude allowed by the fence |
 | `FENCE_RADIUS` | Farthest waypoint + 40 m | Largest distance allowed by the fence |
+| `FENCE_OPTIONS` | 2 | It is enough to be in one of the allowed areas. The pilot can take over outside them, which the default value 1 prevents |
 | `RTL_ALT_M` | The drone's own transit altitude | Height of the return |
 | `RTL_CONE_SLOPE` | 0 | Keeps that altitude even close to home |
 | `RTL_ALT_FINAL_M` | 0 | Lands the drone after the return. Any other value would leave it hovering |
@@ -92,8 +93,16 @@ Other values:
 | `RALLY_INCL_HOME`, `RALLY_LIMIT_KM` | 0 | The drone returns to that point, never to the place of take-off |
 | `FS_OPTIONS` | 16 | A drone that a pilot is flying by hand does not return when the ground station goes silent. A drone flying its mission still does, which a simulator test proves |
 
-No-fly zones and polygon fences that were drawn on the drone stay there and stay active. The planner does not
-know them: a route through one is flown until the edge, then the drone returns.
+### Areas on the drone
+
+| Area | What the upload does |
+|---|---|
+| Allowed area | Writes a new one and **deletes any that was there**. One drone: 40 m around the whole flight. Several drones: 5 m around the lane, and the way out |
+| No-fly zones drawn by the operator | Keeps them. The planner does not know them: a route through one is flown until the edge, then the drone returns |
+
+The program prints the number of no-fly zones on board. **Compare it with what you drew.** ArduPilot 4.7
+deletes a single no-fly *circle* within a second if there was a polygon on the drone before, and an
+upload always leaves a polygon. Draw a no-fly zone as a polygon instead.
 
 ## Checks before take-off
 

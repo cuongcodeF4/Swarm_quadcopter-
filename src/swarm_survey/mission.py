@@ -32,6 +32,15 @@ def mission_items(route, launch):
     ]
 
 
+def fence_items(areas):
+    """Polygons that the drone must not leave."""
+    return [
+        Item(mav.MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION, *corner, params=(len(area), 0.0, 0.0, 0.0))
+        for area in areas
+        for corner in area
+    ]
+
+
 def landing_items(route):
     """The rally point: ArduPilot returns there instead of to the place of take-off."""
     if route.landing is None:
@@ -66,8 +75,11 @@ def safety_params(route, launch, drone, max_altitude_m):
         "BATT_CRT_VOLT": drone.battery_critical_volt,
         "BATT_FS_CRT_ACT": 1,  # land
         "BATT_LOW_TIMER": 10,  # seconds below a limit before acting; 0 would mean never
-        "FENCE_TYPE": 7,  # maximum altitude + circle around home + zones drawn by the operator
+        "FENCE_TYPE": 7,  # maximum altitude + circle around home + allowed areas and no-fly zones
         "FENCE_ACTION": 1,  # return
+        # Being in one of the allowed areas is enough. And without option 1, which ArduPilot sets
+        # by default: it would keep the pilot from taking over until the drone is back inside.
+        "FENCE_OPTIONS": 2,
         "FENCE_ALT_MAX": max_altitude_m,
         "FENCE_RADIUS": round(farthest + FENCE_MARGIN_M),
         "FENCE_ENABLE": 1,

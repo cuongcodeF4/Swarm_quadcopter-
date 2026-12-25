@@ -8,10 +8,16 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | ID | Requirement | Proof |
 |---|---|---|
 | P1 | Every point of the area is within half a line spacing of a survey line | `test_every_point_of_the_area_is_within_half_a_spacing_of_a_line` |
-| P2 | The direction and the blocks bring the last drone back as early as possible | `test_the_last_drone_is_back_as_early_as_possible`, `test_lines_run_along_the_long_side_to_minimise_turns` |
+| P2 | The blocks keep the longest flight short, counting the way out. Of the directions, the one where the last drone is collected first | `test_the_split_counts_the_way_out_and_not_only_the_lines`, `test_lines_run_along_the_long_side_to_minimise_turns` |
 | P3 | Drones get separate blocks | `test_ten_drones_get_separate_strips` |
 | P4 | Each drone has its own transit altitude | `test_each_drone_has_its_own_transit_altitude_above_the_survey_height` |
 | P11 | Drones stay 10 m apart even if all return at once, at any moment | `test_drones_stay_apart_even_if_all_return_at_once` |
+| P13 | A single drone lands where it took off | `test_a_single_drone_lands_where_it_took_off` |
+| P14 | Several drones take off one after another and land at their own spots | `test_several_drones_take_off_one_after_another_and_land_at_their_own_spots` |
+| P15 | Lanes closer than 10 m are refused | `test_lines_too_close_together_are_refused_for_several_drones` |
+| P16 | A plan works for a row of drones in any direction and order | `test_a_plan_works_for_every_row_of_drones_at_the_launch_point` |
+| P17 | The flight and every return stay inside the allowed area, and the areas of two lanes do not overlap | `test_the_flight_and_every_return_stay_inside_the_allowed_areas`, `test_the_allowed_areas_of_two_lanes_do_not_overlap` |
+| P18 | A return during the way out stays 10 m away from the lanes in use | `test_a_return_during_the_way_out_stays_away_from_lanes_in_use` |
 | P5 | A plan that is too long, too high or has too many drones is refused | `test_impossible_plans_are_refused`, `test_an_area_that_nobody_can_fly_is_refused_at_once` |
 | P6 | Wrong configuration is refused with a clear message | `test_bad_survey_is_refused`, `test_bad_fleet_is_refused`, `test_wrong_kinds_of_values_in_the_fleet_are_refused`, `test_two_drones_on_one_connection_are_refused`, `test_a_file_in_another_encoding_is_refused` |
 | P7 | The estimated time covers the whole flight, not only the lines | `test_duration_covers_the_whole_flight_not_only_the_lines` |
@@ -60,6 +66,9 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | F11 | A survey counts as complete only after its last line, and the exit code is 0 only if every survey is complete | `test_a_survey_is_complete_only_after_its_last_line`, `test_the_exit_code_says_whether_every_survey_is_complete` |
 | F12 | A silent link is shown as `LINK LOST` | `test_a_silent_link_is_reported_while_the_drone_flies`, `test_a_lost_link_is_shown` |
 | F13 | Messages of another drone are ignored | `test_messages_of_another_drone_are_ignored` |
+| F14 | A drone that leaves its lane returns to its landing point | Simulator: `test_a_drone_that_leaves_its_lane_returns_to_its_landing_point` |
+| F15 | An upload replaces the allowed area and keeps no-fly zones | Simulator: `test_an_old_allowed_area_on_the_drone_is_replaced`, `test_a_no_fly_zone_is_kept_by_every_upload` |
+| F16 | Two drones closer than 8 m cause a warning | `test_two_drones_that_come_close_cause_a_warning`, `test_the_warning_is_shown_during_the_flight` |
 
 ## 3D simulation and map check
 
@@ -95,8 +104,8 @@ or timing errors.
 
 | Command | What it runs | Time |
 |---|---|---|
-| `.venv/bin/pytest tests/unit` | 95 tests, no simulator | A few seconds |
+| `.venv/bin/pytest tests/unit` | 272 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 133 tests, simulator tests side by side | About a minute |
+| `./scripts/test.sh` | All 313 tests, simulator tests side by side | About a minute |
 
-On 2026-12-25 all 133 tests passed. Without the simulator, the tests that need it are skipped, not failed.
+On 2026-12-25 all 313 tests passed. Without the simulator, the tests that need it are skipped, not failed.

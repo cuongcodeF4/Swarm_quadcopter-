@@ -15,12 +15,14 @@ from pymavlink import mavutil
 from pymavlink.dialects.v20 import ardupilotmega as mav
 
 from .geometry import distance_m
-from .mission import GROUND_STATION_ID, landing_items, mission_items, safety_params
+from .mission import GROUND_STATION_ID, Item, fence_items, landing_items, mission_items, safety_params
+from .planner import allowed_areas
 
 HEARTBEAT_S = 1.0
 MAX_LAUNCH_ERROR_M = 30.0
 MAX_BATTERY_RATIO = 1.5  # measured voltage / battery_low_volt; a full LiPo has about 1.2
 # Both mean "metres above home"; ArduPilot takes the second and reports the first.
+ALLOWED_AREA = (mav.MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION, mav.MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION)
 ABOVE_HOME = (mav.MAV_FRAME_GLOBAL_RELATIVE_ALT, mav.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT)
 
 
@@ -60,6 +62,7 @@ class Vehicle:
         self.armed = False
         self.home = None  # (lat, lon) where it was armed
         self.landing = None  # (lat, lon) where it lands, if not at home
+        self.no_fly_zones = 0  # drawn on the drone by the operator
         self._mission_item = 0
         self._last_survey_item = math.inf  # known once a mission is prepared
         self._texts = []
@@ -100,7 +103,8 @@ class Vehicle:
             raise self._error("already armed")
         if self.get_param("BATT_MONITOR") == 0:
             raise self._error("BATT_MONITOR is 0, so the battery failsafe cannot work")
-        away = distance_m(survey.launch, self.position())
+        start = self.position()
+        away = distance_m(survey.launch, start)
         if away > MAX_LAUNCH_ERROR_M:
             raise self._error(f"is {away:.0f} m from the planned launch point")
         volt = self._wait("SYS_STATUS", 5, "no battery voltage").voltage_battery / 1000
@@ -112,6 +116,7 @@ class Vehicle:
         self.set_params(safety_params(route, survey.launch, self.drone, survey.max_altitude_m))
         # If the fence was already on, the drone ignores a new FENCE_TYPE until this command.
         self._command(mav.MAV_CMD_DO_FENCE_ENABLE, 1)
+        self._write_fence(allowed_areas(route, start))
         items = mission_items(route, survey.launch)
         self.upload(items)
         self.verify(items)
@@ -120,6 +125,25 @@ class Vehicle:
             self.verify(landing, mav.MAV_MISSION_TYPE_RALLY)
         self.landing = route.landing
         self._last_survey_item = len(items) - 2  # the last item is the return
+
+    def _write_fence(self, areas):
+        """Replace the allowed areas on the drone, which are from an earlier flight. Keep its no-fly zones."""
+        kind = mav.MAV_MISSION_TYPE_FENCE
+        kept = [
+            Item(got.command, got.x / 1e7, got.y / 1e7, 0.0, (got.param1, got.param2, got.param3, got.param4))
+            for got in self.read(kind)
+            if got.command not in ALLOWED_AREA
+        ]
+        # A polygon has one item per corner, with the number of corners in the first parameter.
+        polygon = mav.MAV_CMD_NAV_FENCE_POLYGON_VERTEX_EXCLUSION
+        circle = mav.MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION
+        self.no_fly_zones = round(
+            sum(1 / item.params[0] for item in kept if item.command == polygon)
+            + sum(1 for item in kept if item.command == circle)
+        )
+        items = [*kept, *fence_items(areas)]
+        self.upload(items, kind)
+        self.verify(items, kind)
 
     def position(self):
         """Wait for GPS and return (lat, lon). The flight controller has finished booting by then."""
@@ -146,7 +170,7 @@ class Vehicle:
                 raise self._error(f"parameter {name} did not take the value {value}")
 
     def upload(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
-        """Write the mission, or with another kind the rally points."""
+        """Write the mission, or with another kind the rally points or the fence."""
         replies = ("MISSION_REQUEST", "MISSION_REQUEST_INT", "MISSION_ACK")
         problem = "mission upload stopped"
 
@@ -168,15 +192,14 @@ class Vehicle:
             )
             request = self._wait(replies, 10, problem, same_kind)
 
-    def verify(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
-        """Read the mission back and compare it with what should be on board."""
+    def read(self, kind=mav.MAV_MISSION_TYPE_MISSION):
+        """Return the items on board as MAVLink messages."""
         count = self._ask(
             lambda: self._send.mission_request_list_send(*self._target, kind),
             "MISSION_COUNT", "cannot read the mission back", lambda m: m.mission_type == kind,
         ).count
-        if count != len(items):
-            raise self._error(f"holds {count} mission items instead of {len(items)}")
-        for seq, item in enumerate(items):
+        items = []
+        for seq in range(count):
             for _ in range(3):
                 self._send.mission_request_int_send(*self._target, seq, kind)
                 got = self._receive(
@@ -186,6 +209,16 @@ class Vehicle:
                     break
             else:
                 raise self._error(f"cannot read mission item {seq} back")
+            items.append(got)
+        self._send.mission_ack_send(*self._target, mav.MAV_MISSION_ACCEPTED, kind)
+        return items
+
+    def verify(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
+        """Read the mission back and compare it with what should be on board."""
+        on_board = self.read(kind)
+        if len(on_board) != len(items):
+            raise self._error(f"holds {len(on_board)} mission items instead of {len(items)}")
+        for seq, (item, got) in enumerate(zip(items, on_board)):
             same = (
                 got.command == item.command
                 and (item.alt == 0 or got.frame in ABOVE_HOME)
@@ -200,7 +233,6 @@ class Vehicle:
             home = seq == 0 and kind == mav.MAV_MISSION_TYPE_MISSION  # set by the autopilot
             if not home and not same:
                 raise self._error(f"mission item {seq} on board differs from the plan: {got}")
-        self._send.mission_ack_send(*self._target, mav.MAV_MISSION_ACCEPTED, kind)
 
     # --- flight ------------------------------------------------------------
 

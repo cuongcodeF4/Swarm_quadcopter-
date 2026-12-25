@@ -23,6 +23,7 @@ example `udpin:0.0.0.0:14550`, `tcp:127.0.0.1:5760` or `/dev/ttyUSB0`.
 | `MISSION_COUNT`, `MISSION_ITEM_INT` | Upload the mission |
 | `MISSION_REQUEST_LIST`, `MISSION_REQUEST_INT`, `MISSION_ACK` | Read the mission back |
 | The same messages with mission type `RALLY` | Write the landing point and read it back, with several drones |
+| The same messages with mission type `FENCE` | Read the no-fly zones on board, then write them back with the allowed area |
 
 | Command | When |
 |---|---|

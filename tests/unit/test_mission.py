@@ -58,6 +58,7 @@ def test_safety_params_enable_every_failsafe_and_fit_the_route():
         "BATT_LOW_TIMER": 10,
         "FENCE_TYPE": 7,
         "FENCE_ACTION": 1,
+        "FENCE_OPTIONS": 2,
         "FENCE_ALT_MAX": 120.0,
         "FENCE_RADIUS": 264,  # the farthest waypoint is 223.6 m away
         "FENCE_ENABLE": 1,

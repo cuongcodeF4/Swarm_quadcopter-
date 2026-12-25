@@ -3,6 +3,7 @@
 import argparse
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from .config import ConfigError, load_fleet, load_survey
@@ -15,6 +16,9 @@ REPORT_EVERY_S = 10.0
 LANDING_ERROR_M = 5.0
 READY_TIMEOUT_S = 60.0
 RECHECK_TIMEOUT_S = 5.0
+WARNING_DISTANCE_M = 8.0  # plans keep 10 m
+WARN_EVERY_S = 2.0
+OLD_POSITION_S = 3.0
 
 
 def main(argv=None):
@@ -57,7 +61,10 @@ def _run(command, survey, drones):
             vehicle = Vehicle(drone)
             vehicles.append(vehicle)
             vehicle.prepare(route, survey)
-            print(f"drone {drone.id}: safety settings and mission written and checked")
+            print(
+                f"drone {drone.id}: safety settings, allowed area and mission written and checked, "
+                f"{vehicle.no_fly_zones} no-fly zones on board"
+            )
         if len(vehicles) > 1:
             check_starts(routes, [vehicle.position() for vehicle in vehicles])
         if command == "upload":
@@ -116,15 +123,51 @@ class _Turn:
         self.over = threading.Event()
 
 
+class _Airspace:
+    """Knows where every drone in the air is, and warns when two of them come close."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._seen = {}  # drone id: (time, position)
+        self._warned = {}  # pair of drone ids: time
+
+    def update(self, drone, status, now=None):
+        """Take over a position and return the warnings to show."""
+        now = time.monotonic() if now is None else now
+        messages = []
+        with self._lock:
+            self._seen.pop(drone, None)
+            if status.height_m < 1:
+                return messages
+            here = status.lat, status.lon
+            for other, (seen, there) in self._seen.items():
+                pair = min(drone, other), max(drone, other)
+                apart = distance_m(here, there)
+                if (
+                    apart < WARNING_DISTANCE_M
+                    and now - seen < OLD_POSITION_S
+                    and now - self._warned.get(pair, -WARN_EVERY_S) >= WARN_EVERY_S
+                ):
+                    self._warned[pair] = now
+                    messages.append(f"WARNING: drone {pair[0]} and drone {pair[1]} are {apart:.0f} m apart")
+            self._seen[drone] = now, here
+        return messages
+
+    def remove(self, drone):
+        with self._lock:
+            self._seen.pop(drone, None)
+
+
 def _fly(vehicles):
     """Fly all drones. Each one takes off when the one before it has reached its lane."""
     stop = threading.Event()
     turns = [_Turn() for _ in vehicles]
+    airspace = _Airspace()
     try:
         with ThreadPoolExecutor(len(vehicles)) as pool:
             try:
                 flights = [
-                    pool.submit(_fly_one, vehicle, stop, before, turn)
+                    pool.submit(_fly_one, vehicle, stop, before, turn, airspace)
                     for vehicle, before, turn in zip(vehicles, [None, *turns], turns)
                 ]
                 return 0 if all([flight.result() for flight in flights]) else 1
@@ -138,19 +181,20 @@ def _fly(vehicles):
         return 1
 
 
-def _fly_one(vehicle, stop, before, turn):
+def _fly_one(vehicle, stop, before, turn, airspace):
     try:
         if before and not _wait_for_turn(vehicle, stop, before):
             print(f"drone {vehicle.drone.id}: not started")
             return False
         if not _take_off(vehicle, stop):
             return False
-        return _supervise(vehicle, stop, turn)
+        return _supervise(vehicle, stop, turn, airspace)
     except VehicleError as error:
         print(f"error: {error}", file=sys.stderr)
         return False
     finally:
         turn.over.set()
+        airspace.remove(vehicle.drone.id)
 
 
 def _wait_for_turn(vehicle, stop, before):
@@ -176,13 +220,16 @@ def _take_off(vehicle, stop):
     return True
 
 
-def _supervise(vehicle, stop, turn):
+def _supervise(vehicle, stop, turn, airspace):
     name = f"drone {vehicle.drone.id}"
     last = {"report": None, "time": 0.0}
 
     def report(status):
         if status.mode == "AUTO" and status.mission_item >= FIRST_SURVEY_ITEM:
             turn.in_lane.set()
+        if status.link_ok:
+            for message in airspace.update(vehicle.drone.id, status):
+                print(f"\a{message}: take over with the radio control")
         state = (status.mode, status.link_ok)
         if state != last["report"] or status.time_s - last["time"] >= REPORT_EVERY_S:
             last.update(report=state, time=status.time_s)

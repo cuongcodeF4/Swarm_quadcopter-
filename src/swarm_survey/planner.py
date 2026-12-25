@@ -30,6 +30,11 @@ VERTICAL_SPEED_MPS = 1.5  # ArduPilot's default descent speed, its slowest verti
 WALKING_MPS = 1.2  # to collect a drone from its landing point
 ROUNDING_M = 0.01
 MIN_SEPARATION_M = 10.0  # two GPS errors of 3 m, 1 m of drone, and wind
+ROW_SPACING_M = 3.0  # between the drones that wait at the launch point
+START_ERROR_M = 2.0  # GPS, when the start is checked again
+START_MARGIN_M = 10.0  # allowed area around the place of take-off
+CORNERS = 12  # of the circle around a point, drawn as a polygon
+SINGLE_MARGIN_M = 40.0  # allowed area around the flight of a single drone
 TURN_S = 4.0  # slowing down and speeding up again at each waypoint
 
 
@@ -108,7 +113,35 @@ def check_starts(routes, starts):
     for i, (route, start) in enumerate(zip(routes, starts)):
         for j, other in enumerate(routes):
             if other.start_s < route.start_s:
-                _check_way_out(i, frame.to_xy(*start), paths[i], j, paths[j])
+                _check_way_out(i, [frame.to_xy(*start)], paths[i], j, paths[j])
+
+
+def allowed_areas(route, start):
+    """Areas that the drone must not leave, as corners in (lat, lon). It may be in any of them.
+
+    With several drones: its lane, and its way out with every way back from there. The areas
+    around two lanes do not overlap.
+    """
+    frame = LocalFrame(*start)
+    lane = [frame.to_xy(*point) for point in route.waypoints]
+    if route.landing is None:
+        areas = [[(point, SINGLE_MARGIN_M) for point in [(0.0, 0.0), *lane]]]
+    else:
+        lane.append(frame.to_xy(*route.landing))
+        margin = MIN_SEPARATION_M / 2
+        way_out = [((0.0, 0.0), START_MARGIN_M), (lane[0], margin), (lane[-1], margin)]
+        areas = [[(point, margin) for point in lane], way_out]
+    return [[frame.to_latlon(*corner) for corner in _around(area)] for area in areas]
+
+
+def _around(points):
+    """Corners of a convex shape around points that each have their own margin."""
+    corners = []
+    for (x, y), margin in points:
+        for i in range(CORNERS):
+            angle = 2 * math.pi * i / CORNERS
+            corners.append((x + margin * math.cos(angle), y + margin * math.sin(angle)))
+    return _hull(corners)
 
 
 def _area(corners):
@@ -249,6 +282,8 @@ def _schedule(paths, survey, transits):
 
 def _take_off_order(paths, durations):
     """Longest flight first, as far as every way out stays clear of the lanes in use."""
+    # A drone may stand anywhere in the row, and the row may have any direction.
+    row = _around([((0.0, 0.0), ROW_SPACING_M * (len(paths) - 1) / 2 + START_ERROR_M)])
     waiting = sorted(range(len(paths)), key=lambda drone: durations[drone])
     order = []
     while waiting:  # find out who can be the last one
@@ -256,7 +291,7 @@ def _take_off_order(paths, durations):
             try:
                 for other in waiting:
                     if other != drone:
-                        _check_way_out(drone, (0.0, 0.0), paths[drone], other, paths[other])
+                        _check_way_out(drone, row, paths[drone], other, paths[other])
             except PlanError as error:
                 refused = error
             else:
@@ -268,8 +303,9 @@ def _take_off_order(paths, durations):
     return order
 
 
-def _check_way_out(drone, start, path, other, other_path):
-    apart = _clearance([start, path[0]], other_path)
+def _check_way_out(drone, starts, path, other, other_path):
+    # The whole triangle: a drone may also return to its landing point while it flies out.
+    apart = _clearance([*starts, path[0], path[-1]], other_path)
     if apart < MIN_SEPARATION_M - ROUNDING_M:
         raise PlanError(
             f"drone {drone + 1} would pass the lane of drone {other + 1} at {max(apart, 0):.0f} m on its way out, "

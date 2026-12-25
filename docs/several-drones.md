@@ -8,8 +8,10 @@ the same moment, for example because the ground station fails.
 | Each drone has a **lane**: its block of lines, with its own landing point at the line end nearest the launch point | Drones never share airspace while they survey, return or land |
 | Lanes are convex and at least 10 m apart | The straight way back from anywhere in a lane stays inside it |
 | Only one drone at a time is outside the lanes. The next one starts its motors when the one before has reached its first waypoint | Drones can wait 3 m apart at the launch point |
-| The way out stays at least 10 m from every lane that is already in use | A returning drone cannot meet a departing one |
-| Each drone also has its own transit altitude | A second barrier, in case the first one fails |
+| The way out, and every way back from it, stays at least 10 m from every lane that is already in use | A returning drone cannot meet a departing one |
+| The flight controller holds the lane as a fence, 5 m around it, and the way out. A drone that leaves both returns to its landing point | It works without the ground station. The fences of two lanes do not overlap |
+| The program warns when two drones in the air are less than 8 m apart, whatever their heights | The pilots can take over. The program itself does not steer |
+| Each drone also has its own transit altitude | Another barrier, in case the others fail |
 
 A plan that breaks a rule is refused, and the message names the two drones. The way out is checked
 again from where the drones really stand.
@@ -33,6 +35,8 @@ A single drone still lands where it took off.
 ## What was tested
 
 - A calculation over 7 areas with 2 to 4 drones, in which all drones return at once at any moment: never closer than 10 m.
+- A simulated drone that was pushed out of its lane returned to its landing point by itself.
+- Three simulated drones on the example area in 8 m/s wind: no false alarm of the fence or the warning.
 - Three simulated drones, 3 m apart, on the example area: a normal flight, and the ground station
   switched off while the last drone climbs, flies out, or surveys. The closest two came in the air
   was 22.7 m, and each landed within 5 cm of its landing point. The simulator has almost no GPS error.
@@ -41,6 +45,6 @@ A single drone still lands where it took off.
 
 - **A drone that is out of control**, for example after a motor or compass failure. Each drone needs a pilot with a radio control.
 - **"Battery critical" lands the drone where it is.** On the way out that can be outside its lane.
-- **The program does not measure the distance between drones in flight**, and the lanes are not stored as a fence on the drones.
+- **A warning is not a rescue.** It needs the link to both drones, and a pilot who reacts.
 - **The distance between the drones on the ground.** GPS is not good enough to check 3 m.
 - Two copies of the program at the same time: they do not know about each other.

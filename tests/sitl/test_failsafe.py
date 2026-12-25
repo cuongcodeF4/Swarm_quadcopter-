@@ -2,7 +2,7 @@ import math
 import time
 
 import pytest
-from conftest import SURVEY, leave_on_board, metres_from_launch, take_off
+from conftest import FRAME, SURVEY, leave_on_board, metres_from_launch, take_off
 from pymavlink.dialects.v20 import ardupilotmega as mav
 
 from swarm_survey.planner import plan
@@ -82,3 +82,55 @@ def test_a_no_fly_zone_on_the_drone_stays_active(sitl, settings):
         result, modes = fly_until_first_line(vehicle)
     assert modes == ["AUTO", "RTL"]
     assert not result.completed
+
+
+def test_a_drone_that_leaves_its_lane_returns_to_its_landing_point(sitl):
+    routes = plan(SURVEY, 2)
+    first = min(routes, key=lambda route: route.start_s)
+    lane_west = min(FRAME.to_xy(*point)[0] for point in first.waypoints)  # the other lane is further west
+    with Vehicle(sitl()) as vehicle:
+        vehicle.prepare(first, SURVEY)
+        vehicle.set_params({"AVOID_ENABLE": 0})  # it would stop at the fence by itself
+        take_off(vehicle)
+        track = []
+
+        def push_out(status):  # as if something carried it away
+            track.append((FRAME.to_xy(status.lat, status.lon)[0], status.mode))
+            if status.mission_item >= 5 and status.mode == "AUTO" and len(track) > 1:
+                vehicle._send.set_mode_send(vehicle.drone.id, 1, mav.COPTER_MODE_GUIDED)
+            if status.mode == "GUIDED":
+                vehicle._send.set_position_target_local_ned_send(
+                    0, *vehicle._target, mav.MAV_FRAME_LOCAL_NED, 0b110111000111, 0, 0, 0, 0, -5, 0, 0, 0, 0, 0, 0
+                )
+
+        deadline = time.monotonic() + 60
+        result = vehicle.supervise(push_out, lambda: time.monotonic() > deadline)
+    modes = [mode for _, mode in track]
+    assert "GUIDED" in modes and modes[-1] == "RTL"
+    assert lane_west - 12 < min(x for x, _ in track) < lane_west - 5  # the lane ends 5 m beyond its last line
+    assert math.dist(FRAME.to_xy(result.lat, result.lon), FRAME.to_xy(*first.landing)) < 2
+
+
+def test_an_old_allowed_area_on_the_drone_is_replaced(sitl):
+    with Vehicle(sitl()) as vehicle:
+        vehicle.position()
+        leave_on_board(
+            vehicle, mav.MAV_MISSION_TYPE_FENCE, mav.MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION, 500, 500, 20
+        )
+        result, modes = fly_until_first_line(vehicle)
+    assert result.completed and modes == ["AUTO"]
+
+
+def test_a_no_fly_zone_is_kept_by_every_upload(sitl):
+    (route,) = plan(SURVEY, 1)
+    fence = mav.MAV_MISSION_TYPE_FENCE
+    with Vehicle(sitl()) as vehicle:
+        vehicle.position()
+        leave_on_board(vehicle, fence, mav.MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION, 500, 500, 20)
+        for _ in range(2):
+            vehicle.prepare(route, SURVEY)
+            commands = [item.command for item in vehicle.read(fence)]
+            assert vehicle.no_fly_zones == 1
+            assert commands.count(mav.MAV_CMD_NAV_FENCE_CIRCLE_EXCLUSION) == 1
+            corners = commands.count(mav.MAV_CMD_NAV_FENCE_POLYGON_VERTEX_INCLUSION)
+            assert corners == len(commands) - 1 >= 4
