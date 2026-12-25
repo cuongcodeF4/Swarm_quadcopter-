@@ -27,7 +27,8 @@ example `udpin:0.0.0.0:14550`, `tcp:127.0.0.1:5760` or `/dev/ttyUSB0`.
 |---|---|
 | `SET_MESSAGE_INTERVAL` | On connection: position 4 per second, mission item 2, system status 1 |
 | `DO_SET_MODE` to `GUIDED` | Before the pre-arm checks, which then also require a position estimate |
-| `COMPONENT_ARM_DISARM` | Arm all drones. Disarm them all if one cannot arm, or after Ctrl+C before take-off |
+| `DO_FENCE_ENABLE` | After the settings. If the fence was already on, the drone would ignore the new `FENCE_TYPE` until a restart |
+| `COMPONENT_ARM_DISARM` | Arm all drones. Disarm them all if one cannot arm or loses its connection, or after Ctrl+C before take-off |
 | `MISSION_START` | After arming |
 | `RUN_PREARM_CHECKS` | After the change to `GUIDED`, and to collect the reasons when a drone will not arm |
 

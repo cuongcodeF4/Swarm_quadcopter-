@@ -7,6 +7,7 @@ from pymavlink.dialects.v20 import ardupilotmega as mav
 from .geometry import distance_m
 
 FENCE_MARGIN_M = 40.0
+GROUND_STATION_ID = 255  # ArduPilot's default MAV_GCS_SYSID
 
 
 @dataclass(frozen=True)
@@ -34,22 +35,27 @@ def safety_params(route, launch, drone, max_altitude_m):
     """Settings that keep the drone safe without any link to the ground.
 
     ArduPilot ships with the ground station failsafe, the battery failsafe and
-    the fence turned off. Names are those of ArduPilot Copter 4.7.
+    the fence turned off. A used drone can also have settings that quietly break
+    the return, so those are written too. Names are those of ArduPilot Copter 4.7.
     """
     farthest = max(distance_m(launch, point) for point in route.waypoints)
     return {
         "ARMING_SKIPCHK": 0,  # run every pre-arm check
         "RTL_ALT_M": route.transit_altitude_m,
         "RTL_CONE_SLOPE": 0,  # keep this drone's own return altitude, even close to home
+        "RTL_ALT_FINAL_M": 0,  # land after the return instead of hovering
+        "RALLY_TOTAL": 0,  # delete rally points: return to the launch point, not to one of them
         "FS_THR_ENABLE": 1,  # radio control lost: return
         "FS_GCS_ENABLE": 1,  # ground station lost: return
         "FS_GCS_TIMEOUT": 5,
+        "MAV_GCS_SYSID": GROUND_STATION_ID,  # the ground station that must not go silent
         "FS_OPTIONS": 16,  # no "continue the mission" exceptions
         "BATT_LOW_VOLT": drone.battery_low_volt,
         "BATT_FS_LOW_ACT": 2,  # return
         "BATT_CRT_VOLT": drone.battery_critical_volt,
         "BATT_FS_CRT_ACT": 1,  # land
-        "FENCE_TYPE": 3,  # maximum altitude + circle around home
+        "BATT_LOW_TIMER": 10,  # seconds below a limit before acting; 0 would mean never
+        "FENCE_TYPE": 7,  # maximum altitude + circle around home + zones drawn by the operator
         "FENCE_ACTION": 1,  # return
         "FENCE_ALT_MAX": max_altitude_m,
         "FENCE_RADIUS": round(farthest + FENCE_MARGIN_M),

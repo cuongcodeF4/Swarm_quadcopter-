@@ -15,17 +15,20 @@ from pymavlink import mavutil
 from pymavlink.dialects.v20 import ardupilotmega as mav
 
 from .geometry import distance_m
-from .mission import mission_items, safety_params
+from .mission import GROUND_STATION_ID, mission_items, safety_params
 
 HEARTBEAT_S = 1.0
 MAX_LAUNCH_ERROR_M = 30.0
 # Both mean "metres above home"; ArduPilot takes the second and reports the first.
 ABOVE_HOME = (mav.MAV_FRAME_GLOBAL_RELATIVE_ALT, mav.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT)
-GROUND_STATION_ID = 255  # ArduPilot's default MAV_GCS_SYSID
 
 
 class VehicleError(RuntimeError):
     pass
+
+
+def _closed():
+    raise ConnectionError("closed by the other side")
 
 
 @dataclass(frozen=True)
@@ -54,6 +57,7 @@ class Vehicle:
         self._next_heartbeat = 0.0
         self._mode = ""
         self.armed = False
+        self.home = None  # (lat, lon) where it was armed, and where it returns to
         self._mission_item = 0
         self._last_survey_item = math.inf  # known once a mission is prepared
         self._texts = []
@@ -64,6 +68,7 @@ class Vehicle:
             )
         except OSError as error:
             raise VehicleError(f"drone {drone.id}: cannot open {drone.connection}: {error}") from error
+        self._link.handle_eof = _closed  # pymavlink would print a line and try again, forever
         try:
             self._wait("HEARTBEAT", timeout_s, f"no heartbeat on {drone.connection}")
             for message, hertz in [
@@ -97,6 +102,8 @@ class Vehicle:
         if away > MAX_LAUNCH_ERROR_M:
             raise self._error(f"is {away:.0f} m from the planned launch point")
         self.set_params(safety_params(route, survey.launch, self.drone, survey.max_altitude_m))
+        # If the fence was already on, the drone ignores a new FENCE_TYPE until this command.
+        self._command(mav.MAV_CMD_DO_FENCE_ENABLE, 1)
         items = mission_items(route, survey.launch)
         self.upload(items)
         self.verify(items)
@@ -189,6 +196,7 @@ class Vehicle:
             raise self._error("not ready to arm")
 
     def arm(self):
+        self.home = self.position()
         self._command(mav.MAV_CMD_COMPONENT_ARM_DISARM, 1)
         self._wait("HEARTBEAT", 5, "did not arm", lambda m: self.armed)
 
@@ -273,7 +281,10 @@ class Vehicle:
                 self._send.heartbeat_send(mav.MAV_TYPE_GCS, mav.MAV_AUTOPILOT_INVALID, 0, 0, 0)
                 self._next_heartbeat = now + self.heartbeat_s
             wait = min(deadline, self._next_heartbeat) - now
-            message = self._link.recv_match(blocking=True, timeout=max(0.001, min(wait, 0.5)))
+            try:
+                message = self._link.recv_match(blocking=True, timeout=max(0.001, min(wait, 0.5)))
+            except OSError as error:  # radio unplugged or connection closed
+                raise self._error(f"connection lost: {error}") from error
             if message is None:
                 continue
             if (message.get_srcSystem(), message.get_srcComponent()) != self._target:

@@ -52,7 +52,8 @@ Adding a drone is one more `[[drones]]` block; the area is then split again.
 - **Flat ground only.** Heights are above the launch point, not above the terrain.
 - **Flight controller:** ArduPilot Copter 4.7 or newer, calibrated, battery monitor working.
 - **`upload` and `fly` change parameters on the drone:** return altitude, fence, and the
-  radio, ground station and battery failsafes. The list is `safety_params()` in `mission.py`.
+  radio, ground station and battery failsafes. Rally points on the drone are deleted.
+  The list is `safety_params()` in `mission.py`.
 - **Ctrl+C stops supervision, and the drones then return.** This relies on the drone no longer
   hearing a ground station. If Mission Planner is connected too, it keeps the mission going:
   use its RTL button or the radio control instead.
@@ -63,5 +64,5 @@ Adding a drone is one more `[[drones]]` block; the area is then split again.
 ```bash
 .venv/bin/pytest tests/unit     # under a second
 ./scripts/get_sitl.sh           # once: download the simulator (Linux x86_64)
-./scripts/test.sh               # everything, about 30 seconds
+./scripts/test.sh               # everything, about a minute
 ```

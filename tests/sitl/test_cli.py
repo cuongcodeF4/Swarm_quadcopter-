@@ -2,6 +2,7 @@ import dataclasses
 import math
 import os
 import signal
+import socket
 import time
 
 import pytest
@@ -33,7 +34,8 @@ def write_config(folder, drones):
 
 
 def test_two_drones_fly_together(sitl, tmp_path, monkeypatch, capsys):
-    files = write_config(tmp_path, [sitl(1, east_m=-3), sitl(2, east_m=3)])
+    # Each drone comes back to its own spot, 8 m from the launch point in the survey file.
+    files = write_config(tmp_path, [sitl(1, east_m=-8), sitl(2, east_m=8)])
 
     def slow_operator(prompt):
         time.sleep(3)  # 30 simulated seconds without a heartbeat, on the ground
@@ -129,6 +131,32 @@ def test_ctrl_c_before_take_off_leaves_every_drone_disarmed(sitl, tmp_path, monk
             assert not vehicle.armed
 
 
+@pytest.mark.parametrize("lost", ["before arming", "after arming"])
+def test_no_drone_takes_off_if_a_connection_is_lost(sitl, tmp_path, monkeypatch, capsys, lost):
+    drones = [sitl(1, east_m=-3), sitl(2, east_m=3)]
+    after_prepare(monkeypatch, 1, {"DISARM_DELAY": 0})  # it would stay armed by itself
+    arm = Vehicle.arm
+
+    def arm_and_lose_the_second(self):
+        if self.drone.id == 1:
+            time.sleep(0.5)  # the second drone waits for this one
+        if self.drone.id == 2 and lost == "before arming":
+            self._link.port.shutdown(socket.SHUT_RDWR)
+        arm(self)
+        if self.drone.id == 2:
+            self._link.port.shutdown(socket.SHUT_RDWR)
+
+    monkeypatch.setattr(Vehicle, "arm", arm_and_lose_the_second)
+    monkeypatch.setattr(Vehicle, "begin", lambda self: pytest.fail("took off"))
+    monkeypatch.setattr("builtins.input", lambda prompt: "FLY")
+    assert main(["fly", *write_config(tmp_path, drones)]) == 1
+    captured = capsys.readouterr()
+    assert "drone 2: connection lost" in captured.err
+    assert "no drone was started" in captured.out
+    with Vehicle(drones[0]) as vehicle:
+        assert not vehicle.armed
+
+
 def test_plan_needs_no_drone(tmp_path, capsys):
     files = write_config(tmp_path, [Drone(1, "tcp:127.0.0.1:1", 57600, 21.6, 21.0)])
     assert main(["plan", *files]) == 0
@@ -146,7 +174,8 @@ def test_upload_leaves_the_mission_on_the_drone_without_starting_it(sitl, tmp_pa
         assert not vehicle.armed
 
 
-def test_ctrl_c_in_flight_brings_the_drone_home(sitl, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("presses", [1, 2])
+def test_ctrl_c_in_flight_brings_the_drone_home(sitl, tmp_path, monkeypatch, capsys, presses):
     drone = sitl()
     supervise = Vehicle.supervise
     pressed = []
@@ -158,12 +187,22 @@ def test_ctrl_c_in_flight_brings_the_drone_home(sitl, tmp_path, monkeypatch, cap
                 pressed.append(True)
                 os.kill(os.getpid(), signal.SIGINT)
 
-        return supervise(self, watch, should_stop)
+        try:
+            return supervise(self, watch, should_stop)
+        finally:
+            if presses == 2:  # again, while the program waits for this thread
+                os.kill(os.getpid(), signal.SIGINT)
+                time.sleep(0.5)
+                self.keep_alive()  # the program has closed the link by now
 
     monkeypatch.setattr(Vehicle, "supervise", supervise_until_ctrl_c)
     monkeypatch.setattr("builtins.input", lambda prompt: "FLY")
     assert main(["fly", *write_config(tmp_path, [drone])]) == 1
-    assert pressed and "failsafe" in capsys.readouterr().err
+    time.sleep(1)  # let the flight thread end; after a second Ctrl+C the program does not wait for it
+    captured = capsys.readouterr()
+    assert pressed and "failsafe" in captured.err
+    assert "connection lost" not in captured.err
+    assert "no drone was started" not in captured.out
 
     monkeypatch.setattr("swarm_survey.vehicle.HEARTBEAT_S", math.inf)  # only listen
     with Vehicle(drone) as vehicle:

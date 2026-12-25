@@ -36,12 +36,26 @@ def test_mission_climbs_to_transit_height_before_moving_and_ends_with_return():
 
 
 def test_safety_params_enable_every_failsafe_and_fit_the_route():
-    params = safety_params(ROUTE, LAUNCH, DRONE, max_altitude_m=120.0)
-    assert params["RTL_ALT_M"] == 40.0
-    assert params["RTL_CONE_SLOPE"] == 0
-    assert params["FS_GCS_ENABLE"] == 1 and params["FS_THR_ENABLE"] == 1
-    assert params["BATT_LOW_VOLT"] == 21.6 and params["BATT_FS_LOW_ACT"] == 2
-    assert params["BATT_CRT_VOLT"] == 21.0 and params["BATT_FS_CRT_ACT"] == 1
-    assert params["FENCE_ENABLE"] == 1 and params["FENCE_ALT_MAX"] == 120.0
-    farthest = (200**2 + 100**2) ** 0.5
-    assert farthest + 20 < params["FENCE_RADIUS"] < farthest + 60
+    # Every entry matters: without it the drone keeps what it had, and a failsafe may be off.
+    assert safety_params(ROUTE, LAUNCH, DRONE, max_altitude_m=120.0) == {
+        "ARMING_SKIPCHK": 0,
+        "RTL_ALT_M": 40.0,
+        "RTL_CONE_SLOPE": 0,
+        "RTL_ALT_FINAL_M": 0,
+        "RALLY_TOTAL": 0,
+        "FS_THR_ENABLE": 1,
+        "FS_GCS_ENABLE": 1,
+        "FS_GCS_TIMEOUT": 5,
+        "MAV_GCS_SYSID": 255,
+        "FS_OPTIONS": 16,
+        "BATT_LOW_VOLT": 21.6,
+        "BATT_FS_LOW_ACT": 2,
+        "BATT_CRT_VOLT": 21.0,
+        "BATT_FS_CRT_ACT": 1,
+        "BATT_LOW_TIMER": 10,
+        "FENCE_TYPE": 7,
+        "FENCE_ACTION": 1,
+        "FENCE_ALT_MAX": 120.0,
+        "FENCE_RADIUS": 264,  # the farthest waypoint is 223.6 m away
+        "FENCE_ENABLE": 1,
+    }

@@ -30,7 +30,7 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | B8 | The drone climbs to its transit altitude before moving sideways | `test_mission_climbs_to_transit_height_before_moving_and_ends_with_return` |
 | B9 | An unknown setting or a wrong drone ID is reported | Simulator: `test_unknown_parameter_and_wrong_drone_id_are_reported` |
 | B10 | No drone arms if one is not ready | Simulator: `test_no_drone_is_armed_if_one_is_not_ready` |
-| B11 | No drone takes off if one cannot arm | Simulator: `test_armed_drones_are_disarmed_if_another_cannot_arm` |
+| B11 | No drone takes off if one cannot arm or loses its connection | Simulator: `test_armed_drones_are_disarmed_if_another_cannot_arm`, `test_no_drone_takes_off_if_a_connection_is_lost` |
 | B12 | Ctrl+C before take-off leaves every drone disarmed | Simulator: `test_ctrl_c_before_take_off_leaves_every_drone_disarmed` |
 
 ## In flight
@@ -38,10 +38,14 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | ID | Requirement | Proof |
 |---|---|---|
 | F1 | The drone passes within 3 m of each waypoint, holds height within 0.5 m and lands within 2 m of the launch point | Simulator: `test_whole_mission_is_flown_and_ends_at_the_launch_point` |
-| F2 | Two drones fly at the same time | Simulator: `test_two_drones_fly_together` |
-| F3 | The drone returns when the ground station goes silent | Simulator: `test_drone_returns_when_the_ground_station_goes_silent` |
-| F4 | The drone returns on low battery | Simulator: `test_drone_returns_on_low_battery` |
-| F5 | Ctrl+C in flight brings the drone home | Simulator: `test_ctrl_c_in_flight_brings_the_drone_home` |
+| F2 | Two drones fly at the same time, and each lands where it took off | Simulator: `test_two_drones_fly_together` |
+| F3 | The drone returns when the ground station goes silent, also if it was set up for another ground station ID or to hover after the return | Simulator: `test_drone_returns_when_the_ground_station_goes_silent` |
+| F4 | The drone returns on low battery, also if the battery failsafe timer was switched off | Simulator: `test_drone_returns_on_low_battery` |
+| F5 | Ctrl+C in flight, pressed once or twice, brings the drone home | Simulator: `test_ctrl_c_in_flight_brings_the_drone_home` |
+| F6 | The drone returns to the launch point, not to an old rally point | Simulator: `test_drone_returns_to_the_launch_point_and_not_to_an_old_rally_point` |
+| F7 | The distance fence and a no-fly zone stored on the drone are active, also if the fence was already on with other limits | Simulator: `test_drone_returns_at_the_distance_fence`, `test_a_no_fly_zone_on_the_drone_stays_active` |
+| F8 | An unplugged radio or a closed connection is reported for its drone | `test_an_unplugged_radio_is_reported_for_its_drone`, `test_a_closed_network_connection_is_reported_without_flooding_the_screen` |
+| F9 | A landing more than 5 m from the take-off spot is reported | `test_a_drone_that_lands_somewhere_else_is_reported` |
 
 ## 3D simulation and map check
 
@@ -67,7 +71,7 @@ or timing errors.
 | Gap | Why it matters |
 |---|---|
 | Drones keep a safe distance from each other for the whole flight | [Known risk 1](mission-and-safety.md#1-climbing-drones-pass-through-each-others-transit-altitudes). F2 checks only that both finish |
-| Radio control loss, fence and critical battery reactions | Each worked in one simulator flight on 2026-12-25, but no test in the suite covers them |
+| Radio control loss, altitude fence and critical battery reactions | Each worked in one simulator flight on 2026-12-25, but no test in the suite covers them |
 | Behaviour with a real radio link: delay, lost messages | The simulator uses a perfect local connection |
 | Wind, real GPS errors, real battery | Needs flight tests |
 | LiDAR recording on the Raspberry Pi, time sync and real map accuracy | Not written yet, and no accuracy target has been set. The Gazebo result above does not cover them |
@@ -76,8 +80,8 @@ or timing errors.
 
 | Command | What it runs | Time |
 |---|---|---|
-| `.venv/bin/pytest tests/unit` | 33 tests, no simulator | A few seconds |
+| `.venv/bin/pytest tests/unit` | 36 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 51 tests, simulator tests side by side | About 30 seconds |
+| `./scripts/test.sh` | All 65 tests, simulator tests side by side | About a minute |
 
 On 2026-12-25 all 44 tests passed at commit `915d556`. Without the simulator, the tests that need it are skipped, not failed.

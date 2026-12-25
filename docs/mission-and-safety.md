@@ -67,11 +67,11 @@ The list is `safety_params()` in [mission.py](../src/swarm_survey/mission.py).
 
 | Event | Reaction | Measured delay | Parameters |
 |---|---|---|---|
-| Ground station silent for 5 s | Return | 5.5 s | `FS_GCS_ENABLE` = 1, `FS_GCS_TIMEOUT` = 5 |
+| Ground station silent for 5 s | Return | 5.5 s | `FS_GCS_ENABLE` = 1, `FS_GCS_TIMEOUT` = 5, `MAV_GCS_SYSID` = 255 |
 | Radio control lost | Return | 1.2 s | `FS_THR_ENABLE` = 1 |
-| Battery low | Return | 10.5 s | `BATT_LOW_VOLT` from `fleet.toml`, `BATT_FS_LOW_ACT` = 2 |
-| Battery critical | Land where it is | 10.3 s | `BATT_CRT_VOLT` from `fleet.toml`, `BATT_FS_CRT_ACT` = 1 |
-| Too high or too far away | Return | 0.2 s | `FENCE_ENABLE` = 1, `FENCE_TYPE` = 3, `FENCE_ACTION` = 1 |
+| Battery low | Return | 10.5 s | `BATT_LOW_VOLT` from `fleet.toml`, `BATT_FS_LOW_ACT` = 2, `BATT_LOW_TIMER` = 10 |
+| Battery critical | Land where it is | 10.3 s | `BATT_CRT_VOLT` from `fleet.toml`, `BATT_FS_CRT_ACT` = 1, `BATT_LOW_TIMER` = 10 |
+| Too high, too far away, or across the border of a zone drawn on the drone | Return | 0.2 s | `FENCE_ENABLE` = 1, `FENCE_TYPE` = 7, `FENCE_ACTION` = 1 |
 | Any pre-arm check fails | Does not arm | | `ARMING_SKIPCHK` = 0 |
 
 The delays come from one simulator flight per event on 2026-12-25. For the fence, only the distance
@@ -82,6 +82,10 @@ Other values:
 
 - `FENCE_ALT_MAX` is `max_altitude_m`. `FENCE_RADIUS` is the farthest waypoint + 40 m.
 - `RTL_ALT_M` is the drone's own transit altitude. `RTL_CONE_SLOPE` = 0 keeps that altitude even close to home.
+- `RTL_ALT_FINAL_M` = 0 lands the drone after the return. Any other value would leave it hovering.
+- `RALLY_TOTAL` = 0 **deletes the rally points on the drone**. Otherwise it could return to one of them instead of the launch point.
+- No-fly zones and polygon fences that were drawn on the drone stay there and stay active. The planner does not
+  know them: a route through one is flown until the edge, then the drone returns.
 - `FS_OPTIONS` = 16 means a drone that a pilot is flying by hand does not return when the ground station
   goes silent. A drone flying its mission still does, which a simulator test proves.
 

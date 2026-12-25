@@ -61,7 +61,7 @@ def _run(command, survey, drones):
         if not _arm_all(vehicles):
             print("no drone was started")
             return 1
-        return _fly(survey, vehicles)
+        return _fly(vehicles)
     except KeyboardInterrupt:  # in flight, _fly() handles it
         print("stopped: no drone was started")
         return 1
@@ -73,7 +73,7 @@ def _run(command, survey, drones):
 def _on_all(vehicles, step):
     """Do one step on every drone at the same time. True if it worked on all of them."""
 
-    def attempt(vehicle):
+    def attempt(vehicle, step):
         try:
             step(vehicle)
             return True
@@ -82,12 +82,13 @@ def _on_all(vehicles, step):
             return False
 
     with ThreadPoolExecutor(len(vehicles)) as pool:
-        attempts = [pool.submit(attempt, vehicle) for vehicle in vehicles]
+        attempts = [pool.submit(attempt, vehicle, step) for vehicle in vehicles]
+        working = dict.fromkeys(vehicles, True)
         while wait(attempts, timeout=0.02).not_done:
             for vehicle, done in zip(vehicles, attempts):
-                if done.done():
-                    vehicle.keep_alive()
-    return all(done.result() for done in attempts)
+                if working[vehicle] and done.done():
+                    working[vehicle] = done.result() and attempt(vehicle, Vehicle.keep_alive)
+    return all(working.values()) and all(done.result() for done in attempts)
 
 
 def _arm_all(vehicles):
@@ -106,21 +107,24 @@ def _arm_all(vehicles):
     return armed
 
 
-def _fly(survey, vehicles):
+def _fly(vehicles):
     stop = threading.Event()
-    with ThreadPoolExecutor(len(vehicles)) as pool:
-        flights = [pool.submit(_fly_one, survey, vehicle, stop) for vehicle in vehicles]
-        try:
-            return 0 if all([flight.result() for flight in flights]) else 1
-        except KeyboardInterrupt:
-            # Without our heartbeat every drone returns after FS_GCS_TIMEOUT,
-            # unless another ground station with the same id is connected.
-            print("stopped: drones return by their ground station failsafe", file=sys.stderr)
-            stop.set()
-            return 1
+    try:
+        with ThreadPoolExecutor(len(vehicles)) as pool:
+            try:
+                flights = [pool.submit(_fly_one, vehicle, stop) for vehicle in vehicles]
+                return 0 if all([flight.result() for flight in flights]) else 1
+            except KeyboardInterrupt:
+                # Without our heartbeat every drone returns after FS_GCS_TIMEOUT,
+                # unless another ground station with the same id is connected.
+                print("stopped: drones return by their ground station failsafe", file=sys.stderr)
+                stop.set()
+                return 1
+    except KeyboardInterrupt:  # pressed again while the threads end
+        return 1
 
 
-def _fly_one(survey, vehicle, stop):
+def _fly_one(vehicle, stop):
     name = f"drone {vehicle.drone.id}"
     last = {"report": None, "time": 0.0}
 
@@ -135,9 +139,10 @@ def _fly_one(survey, vehicle, stop):
         vehicle.begin()
         result = vehicle.supervise(report, stop.is_set)
     except VehicleError as error:
-        print(f"error: {error}", file=sys.stderr)
+        if not stop.is_set():  # after Ctrl+C the link may be closed already
+            print(f"error: {error}", file=sys.stderr)
         return False
-    away = distance_m(survey.launch, (result.lat, result.lon))
+    away = distance_m(vehicle.home, (result.lat, result.lon))
     if away > LANDING_ERROR_M:
         print(f"{name}: NOT AT THE LAUNCH POINT, disarmed {away:.0f} m away at {result.lat:.7f}, {result.lon:.7f}")
         return False

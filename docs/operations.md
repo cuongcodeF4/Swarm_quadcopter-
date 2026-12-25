@@ -68,7 +68,8 @@ up to a minute to end.
 | `mission item ... differs from the plan` | Upload went wrong | Run `upload` again. Do not fly if it repeats |
 | `needs ... minutes, limit is ...` | Area too large | Use a smaller area |
 | `LINK LOST` | No position for 5 seconds | Watch the drone. It returns by itself |
-| `NOT AT THE LAUNCH POINT` | Landed more than 5 m away | Go to the printed position. Find the reason before the next flight |
+| `connection lost` | Radio unplugged, or the network connection was closed | In flight: watch the drone, it returns by itself. The program no longer follows it |
+| `NOT AT THE LAUNCH POINT` | Landed more than 5 m from where it took off | Go to the printed position. Find the reason before the next flight |
 | `survey NOT COMPLETE` | Returned early | Find the reason, then plan the rest as a new survey |
 
 ## After a flight

@@ -6,6 +6,7 @@ import subprocess
 import time
 
 import pytest
+from pymavlink.dialects.v20 import ardupilotmega as mav
 
 from swarm_survey import vehicle
 from swarm_survey.config import Drone, Survey
@@ -50,16 +51,21 @@ def free_port_block():
 
 @pytest.fixture
 def sitl(tmp_path):
-    """Start simulated drones: sitl(sysid, east_m=0) returns the Drone entry to connect to."""
+    """Start simulated drones: sitl(sysid, east_m=0) returns the Drone entry to connect to.
+
+    settings are parameters that the drone still has from earlier use.
+    """
     if not (SITL / "arducopter").exists():
         pytest.skip("simulator missing: run scripts/get_sitl.sh")
     running = []
 
-    def start(sysid=1, east_m=0.0):
+    def start(sysid=1, east_m=0.0, settings=None):
         port = free_port_block()
         folder = tmp_path / f"drone{sysid}"
         folder.mkdir()
         lat, lon = FRAME.to_latlon(east_m, 0)
+        earlier = folder / "earlier.parm"
+        earlier.write_text("".join(f"{name} {value}\n" for name, value in (settings or {}).items()))
         log = open(folder / "sitl.log", "w")
         running.append(
             subprocess.Popen(
@@ -69,7 +75,7 @@ def sitl(tmp_path):
                     "--sim-port-in", str(port + 6), "--sim-port-out", str(port + 7),
                     "--rc-in-port", str(port + 8), "--irlock-port", str(port + 9),
                     "--home", f"{lat},{lon},10,0",
-                    "--defaults", SITL / "copter.parm",
+                    "--defaults", f"{SITL / 'copter.parm'},{earlier}",
                 ],
                 cwd=folder, stdout=log, stderr=subprocess.STDOUT,
             )
@@ -95,3 +101,15 @@ def take_off(vehicle):
     vehicle.get_ready(60)
     vehicle.arm()
     vehicle.begin()
+
+
+def leave_on_board(vehicle, mission_type, command, x, y, radius=0.0):
+    """Store one rally point or fence item on the drone, as another ground station would."""
+    lat, lon = FRAME.to_latlon(x, y)
+    vehicle._send.mission_count_send(*vehicle._target, 1, mission_type)
+    vehicle._wait(("MISSION_REQUEST", "MISSION_REQUEST_INT"), 10, "item not requested")
+    vehicle._send.mission_item_int_send(
+        *vehicle._target, 0, mav.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, command, 0, 1,
+        radius, 0, 0, 0, round(lat * 1e7), round(lon * 1e7), 25, mission_type,
+    )
+    assert vehicle._wait("MISSION_ACK", 10, "item not accepted").type == mav.MAV_MISSION_ACCEPTED

@@ -32,8 +32,9 @@ own failsafe brings it back.
 ### 5. The tool sets the failsafes itself
 
 **Decision:** Every upload writes all safety parameters.
-**Why:** ArduPilot ships with the ground station failsafe, battery failsafe and fence switched off.
-**Cost:** Values set by hand are overwritten. ArduPilot Copter 4.7 or newer is required, because parameter names changed.
+**Why:** ArduPilot ships with the ground station failsafe, battery failsafe and fence switched off. A used drone can
+also have settings that quietly break the return.
+**Cost:** Values set by hand are overwritten, and rally points are deleted. ArduPilot Copter 4.7 or newer is required, because parameter names changed.
 
 ### 6. No default values in the configuration
 

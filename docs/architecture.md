@@ -142,8 +142,8 @@ sequenceDiagram
 
 | Exit code | Meaning |
 |---|---|
-| 0 | The command succeeded. For `fly`: every drone finished its survey and landed at the launch point |
-| 1 | An error, no confirmation, Ctrl+C, an unfinished survey, or a landing more than 5 m from the launch point |
+| 0 | The command succeeded. For `fly`: every drone finished its survey and landed where it took off |
+| 1 | An error, no confirmation, Ctrl+C, an unfinished survey, or a landing more than 5 m from where the drone took off |
 | 2 | Wrong command line arguments |
 
 ## Limits
