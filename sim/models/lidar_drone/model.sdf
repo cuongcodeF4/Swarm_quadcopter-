@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!--
+  ArduPilot's Iris with a LiDAR shaped after the Livox Mid-360 data sheet
+  (https://www.livoxtech.com/mid-360/specs): 360 x (-7..52) degrees, 200 000 points/s, 10 Hz,
+  40 m on dark ground (10 % reflectivity), 2 cm noise, 265 g.
+  Not simulated: the Mid-360's changing scan pattern, angle noise, and movement during a scan.
+-->
+<sdf version="1.9">
+  <model name="lidar_drone">
+    <include>
+      <uri>model://iris_with_ardupilot</uri>
+    </include>
+
+    <link name="lidar_link">
+      <!-- The scan axis (z) points forward: the full circle sweeps across the flight line. -->
+      <pose>0 0 -0.1 0 1.5707963 0</pose>
+      <inertial>
+        <mass>0.265</mass>
+        <inertia>
+          <ixx>0.00017</ixx><iyy>0.00017</iyy><izz>0.00019</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="body">
+        <geometry><cylinder><radius>0.033</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <sensor name="lidar" type="gpu_lidar">
+        <topic>lidar</topic>
+        <update_rate>10</update_rate>
+        <always_on>1</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>400</samples>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>50</samples>
+              <min_angle>-0.12217</min_angle>
+              <max_angle>0.90757</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.1</min>
+            <max>40</max>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0</mean>
+            <stddev>0.02</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </link>
+
+    <joint name="lidar_joint" type="fixed">
+      <parent>iris_with_ardupilot::iris_with_standoffs::base_link</parent>
+      <child>lidar_link</child>
+    </joint>
+  </model>
+</sdf>

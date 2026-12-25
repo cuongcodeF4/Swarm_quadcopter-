@@ -1,0 +1,18 @@
+# A 100 x 75 m survey over the hills of sim/worlds/hills.sdf.
+# The simulated hills stay below 15 m, so flying 25 m above the launch point is safe here.
+name = "gazebo-hills"
+
+area = [
+    [21.003969, 105.840519],
+    [21.003969, 105.841481],
+    [21.004643, 105.841481],
+    [21.004643, 105.840519],
+]
+
+launch = [21.0037, 105.8410]
+
+altitude_m = 25.0
+speed_mps = 5.0
+line_spacing_m = 25.0
+max_altitude_m = 120.0
+max_flight_min = 15.0

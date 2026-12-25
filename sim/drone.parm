@@ -1,0 +1,3 @@
+# Added to ArduPilot's copter.parm for the Gazebo drone: motors in an X layout.
+FRAME_CLASS 1
+FRAME_TYPE 1

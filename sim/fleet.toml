@@ -1,0 +1,7 @@
+# The simulated drone. It has a 3S battery, so its limits differ from config/fleet.toml.
+[[drones]]
+id = 1
+connection = "tcp:127.0.0.1:5760"
+baud = 57600
+battery_low_volt = 10.8
+battery_critical_volt = 10.5
