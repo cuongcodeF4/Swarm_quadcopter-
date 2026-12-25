@@ -59,3 +59,11 @@ used only for the map, and is wired to the onboard computer.
 **Decision:** The original project moved to `legacy/`, and the new tool talks MAVLink directly to each drone.
 **Why:** The Raspberry Pi version of the old project ignores emergency stop. It stays for reference only.
 **Cost:** Nothing from it is reused.
+
+### 10. Blocks are chosen by flight time
+
+**Decision:** Try each edge direction and every split into neighbouring lines. Keep the one that brings the last drone
+back first, and among those the one with the least flying in total.
+**Why:** Splitting by line length ignored the way out and back. In the example area with three drones the longest flight
+drops from 5.6 to 4.9 minutes and the total distance from 3046 m to 2528 m.
+**Cost:** The times are estimates without wind. The directions of the edges are the only ones tried.

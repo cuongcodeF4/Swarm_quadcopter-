@@ -8,8 +8,8 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | ID | Requirement | Proof |
 |---|---|---|
 | P1 | Every point of the area is within half a line spacing of a survey line | `test_every_point_of_the_area_is_within_half_a_spacing_of_a_line` |
-| P2 | Lines run in the direction that needs the fewest of them | `test_lines_run_along_the_long_side_to_minimise_turns` |
-| P3 | Drones get separate, balanced blocks | `test_ten_drones_get_separate_balanced_strips` |
+| P2 | The direction and the blocks bring the last drone back as early as possible | `test_the_last_drone_is_back_as_early_as_possible`, `test_lines_run_along_the_long_side_to_minimise_turns` |
+| P3 | Drones get separate blocks | `test_ten_drones_get_separate_strips` |
 | P4 | Each drone has its own transit altitude | `test_each_drone_has_its_own_transit_altitude_above_the_survey_height` |
 | P5 | A plan that is too long, too high or has too many drones is refused | `test_impossible_plans_are_refused` |
 | P6 | Wrong configuration is refused with a clear message | `test_bad_survey_is_refused`, `test_bad_fleet_is_refused` |
@@ -76,8 +76,8 @@ or timing errors.
 
 | Command | What it runs | Time |
 |---|---|---|
-| `.venv/bin/pytest tests/unit` | 32 tests, no simulator | A few seconds |
+| `.venv/bin/pytest tests/unit` | 33 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 50 tests, simulator tests side by side | About 30 seconds |
+| `./scripts/test.sh` | All 51 tests, simulator tests side by side | About 30 seconds |
 
 On 2026-12-25 all 44 tests passed at commit `915d556`. Without the simulator, the tests that need it are skipped, not failed.

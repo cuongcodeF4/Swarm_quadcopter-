@@ -9,13 +9,11 @@ On the right, heights are to scale and distances are not.
 
 ```mermaid
 flowchart TD
-    A[Area corners, launch point] --> B[Try the direction of each edge<br/>keep the one with the fewest lines]
-    B --> C[Cut into parallel lines<br/>no further apart than line_spacing_m]
-    C --> D{At least one line<br/>per drone?}
+    A[Area corners, launch point] --> B[For the direction of each edge:<br/>cut into parallel lines no further<br/>apart than line_spacing_m]
+    B --> D{At least one line per drone<br/>in one direction?}
     D -- no --> X[Refuse the plan]
-    D -- yes --> E[Give each drone a block of neighbouring lines<br/>longest block as short as possible]
-    E --> F[Join the lines back and forth<br/>start at the corner nearest the launch point]
-    F --> G[Give each drone its own transit altitude]
+    D -- yes --> E[Give each drone a block of neighbouring lines,<br/>joined back and forth, and its own transit altitude]
+    E --> G[Keep the direction and blocks<br/>that bring the last drone back first]
     G --> H{Below the ceiling and<br/>within max_flight_min?}
     H -- no --> X
     H -- yes --> R[One Route per drone]
@@ -25,7 +23,7 @@ flowchart TD
   It must stay at least 5 m below `max_altitude_m`.
 - With the example file the altitudes are 35, 40, 45 m and so on. The 120 m limit allows 17 drones,
   but its area has only 9 lines, so 9 drones at most.
-- Flight time includes climbs, descents and 4 seconds per waypoint. In the simulator the real time
+- Flight time includes the way out and back, climbs, descents and 4 seconds per waypoint. In the simulator the real time
   was between 60 % and 100 % of the estimate.
 
 ## What is written to the drone

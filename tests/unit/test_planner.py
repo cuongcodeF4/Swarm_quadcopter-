@@ -83,14 +83,24 @@ def test_route_starts_at_the_end_nearest_the_launch_point():
     assert to_metres(south)[0][1] < 50 < to_metres(north)[0][1]
 
 
-def test_ten_drones_get_separate_balanced_strips():
+def test_ten_drones_get_separate_strips():
     big = [(0, 0), (500, 0), (500, 500), (0, 500)]
     routes = plan(survey(big), 10)
     assert len(routes) == 10
-    bands = [sorted(y for _, y in to_metres(r)) for r in routes]
+    first, second = to_metres(routes[0])[:2]
+    across = 0 if abs(first[0] - second[0]) < 1 else 1  # the axis at right angles to the lines
+    bands = sorted(sorted(p[across] for p in to_metres(r)) for r in routes)
     for lower, upper in zip(bands, bands[1:]):
         assert upper[0] - lower[-1] == pytest.approx(25, abs=0.1)
-    assert {len(r.waypoints) for r in routes} == {4}
+
+
+def test_the_last_drone_is_back_as_early_as_possible():
+    # The best values come from a separate search over every block and direction. The direction
+    # with the fewest lines needs at least 5.06 minutes and 2868 m.
+    field = [(-104, 33), (104, 33), (104, 233), (-104, 233)]
+    routes = plan(survey(field, launch_m=(0, 0)), 3)
+    assert max(r.duration_s for r in routes) / 60 == pytest.approx(4.89, abs=0.01)
+    assert sum(r.length_m for r in routes) < 2530
 
 
 def test_each_drone_has_its_own_transit_altitude_above_the_survey_height():
@@ -109,7 +119,7 @@ def test_duration_covers_the_whole_flight_not_only_the_lines():
     [
         ({"max_flight_min": 2.0}, 1, "minutes"),
         ({"max_altitude_m": 50.0}, 4, "altitude"),
-        ({}, 5, "drones"),
+        ({}, 9, "9 drones for only 8"),
     ],
 )
 def test_impossible_plans_are_refused(changes, drones, message):
