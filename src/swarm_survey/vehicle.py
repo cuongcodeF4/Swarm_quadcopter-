@@ -15,7 +15,7 @@ from pymavlink import mavutil
 from pymavlink.dialects.v20 import ardupilotmega as mav
 
 from .geometry import distance_m
-from .mission import GROUND_STATION_ID, mission_items, safety_params
+from .mission import GROUND_STATION_ID, landing_items, mission_items, safety_params
 
 HEARTBEAT_S = 1.0
 MAX_LAUNCH_ERROR_M = 30.0
@@ -58,7 +58,8 @@ class Vehicle:
         self._next_heartbeat = 0.0
         self._mode = ""
         self.armed = False
-        self.home = None  # (lat, lon) where it was armed, and where it returns to
+        self.home = None  # (lat, lon) where it was armed
+        self.landing = None  # (lat, lon) where it lands, if not at home
         self._mission_item = 0
         self._last_survey_item = math.inf  # known once a mission is prepared
         self._texts = []
@@ -114,6 +115,10 @@ class Vehicle:
         items = mission_items(route, survey.launch)
         self.upload(items)
         self.verify(items)
+        if landing := landing_items(route):
+            self.upload(landing, mav.MAV_MISSION_TYPE_RALLY)
+            self.verify(landing, mav.MAV_MISSION_TYPE_RALLY)
+        self.landing = route.landing
         self._last_survey_item = len(items) - 2  # the last item is the return
 
     def position(self):
@@ -140,11 +145,13 @@ class Vehicle:
             else:
                 raise self._error(f"parameter {name} did not take the value {value}")
 
-    def upload(self, items):
-        self._send.mission_count_send(*self._target, len(items))
+    def upload(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
+        """Write the mission, or with another kind the rally points."""
+        self._send.mission_count_send(*self._target, len(items), kind)
         while True:
             request = self._wait(
-                ("MISSION_REQUEST", "MISSION_REQUEST_INT", "MISSION_ACK"), 10, "mission upload stopped"
+                ("MISSION_REQUEST", "MISSION_REQUEST_INT", "MISSION_ACK"), 10, "mission upload stopped",
+                lambda m: m.mission_type == kind,
             )
             if request.get_type() == "MISSION_ACK":
                 if request.type != mav.MAV_MISSION_ACCEPTED:
@@ -153,19 +160,23 @@ class Vehicle:
             item = items[request.seq]
             self._send.mission_item_int_send(
                 *self._target, request.seq, mav.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, item.command, 0, 1,
-                *item.params, round(item.lat * 1e7), round(item.lon * 1e7), item.alt,
+                *item.params, round(item.lat * 1e7), round(item.lon * 1e7), item.alt, kind,
             )
 
-    def verify(self, items):
+    def verify(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
         """Read the mission back and compare it with what should be on board."""
-        self._send.mission_request_list_send(*self._target)
-        count = self._wait("MISSION_COUNT", 10, "cannot read the mission back").count
+        self._send.mission_request_list_send(*self._target, kind)
+        count = self._wait(
+            "MISSION_COUNT", 10, "cannot read the mission back", lambda m: m.mission_type == kind
+        ).count
         if count != len(items):
             raise self._error(f"holds {count} mission items instead of {len(items)}")
         for seq, item in enumerate(items):
             for _ in range(3):
-                self._send.mission_request_int_send(*self._target, seq)
-                got = self._receive("MISSION_ITEM_INT", 2, lambda m: m.seq == seq)
+                self._send.mission_request_int_send(*self._target, seq, kind)
+                got = self._receive(
+                    "MISSION_ITEM_INT", 2, lambda m: m.seq == seq and m.mission_type == kind
+                )
                 if got:
                     break
             else:
@@ -181,9 +192,10 @@ class Vehicle:
                     for a, b in zip((got.param1, got.param2, got.param3, got.param4), item.params)
                 )
             )
-            if seq > 0 and not same:  # item 0 is home, set by the autopilot
+            home = seq == 0 and kind == mav.MAV_MISSION_TYPE_MISSION  # set by the autopilot
+            if not home and not same:
                 raise self._error(f"mission item {seq} on board differs from the plan: {got}")
-        self._send.mission_ack_send(*self._target, mav.MAV_MISSION_ACCEPTED)
+        self._send.mission_ack_send(*self._target, mav.MAV_MISSION_ACCEPTED, kind)
 
     # --- flight ------------------------------------------------------------
 
@@ -220,6 +232,7 @@ class Vehicle:
         """Take off and fly the uploaded mission."""
         self._command(mav.MAV_CMD_MISSION_START)
         self._wait("HEARTBEAT", 5, "did not enter AUTO", lambda m: self._mode == "AUTO")
+        self._mission_item = 0  # forget what was reported before the start
 
     def supervise(self, on_status=lambda status: None, should_stop=lambda: False):
         """Watch the flight until the drone has landed. Never sends a flight command."""

@@ -23,7 +23,7 @@ flight as a test flight, and read the [known risks](mission-and-safety.md#known-
 
 ## In the field
 
-1. Put the drone at the launch point. Fly one drone at a time for now.
+1. Put the drone at the launch point. For more than one, follow [Flying several drones](several-drones.md).
 2. Each pilot switches on the radio control and is ready to take over.
 3. Connect the battery and wait for a GPS position.
 4. Close Mission Planner, or keep in mind that Ctrl+C will then not bring the drone back.
@@ -39,7 +39,7 @@ flight as a test flight, and read the [known risks](mission-and-safety.md#known-
    .venv/bin/swarm-survey fly my-field.toml config/fleet.toml
    ```
 
-7. Check the plan on the screen again. Type `FLY` only when the propellers are clear.
+7. Check the plan on the screen again. Type `FLY` only when the propellers and landing places are clear.
 8. Watch the drone, not only the screen. A status line appears at every mode change and every 10 seconds.
 9. After landing, wait until the propellers stop, then disconnect the battery.
 
@@ -68,9 +68,12 @@ up to a minute to end.
 | `not ready to arm`, followed by reasons | Pre-arm checks failed | Solve the listed reasons. Do not switch the checks off |
 | `mission item ... differs from the plan` | Upload went wrong | Run `upload` again. Do not fly if it repeats |
 | `needs ... minutes, limit is ...` | Area too large | Use a smaller area |
+| `would fly ... m apart` | Lines of two drones too close together | Use a larger `line_spacing_m` or fewer drones |
+| `on its way out` | A drone would pass another lane too closely | Move the drone or `launch`, or use fewer drones |
+| `not started` | The drone before it did not reach its lane, or Ctrl+C | Find the reason with the first drone |
 | `LINK LOST` | No position for 5 seconds | Watch the drone. It returns by itself |
 | `connection lost` | Radio unplugged, or the network connection was closed | In flight: watch the drone, it returns by itself. The program no longer follows it |
-| `NOT AT THE LAUNCH POINT` | Landed more than 5 m from where it took off | Go to the printed position. Find the reason before the next flight |
+| `NOT AT ITS LANDING POINT` | Landed more than 5 m from its landing point. For a single drone that is where it took off | Go to the printed position. Find the reason before the next flight |
 | `survey NOT COMPLETE` | Returned early | Find the reason, then plan the rest as a new survey |
 
 ## After a flight

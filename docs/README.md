@@ -10,6 +10,7 @@ explain how the system works, how to fly it, and why it was built this way.
 | [Mission and safety](mission-and-safety.md) | Understand the routes, the failsafes and the known risks |
 | [MAVLink interface](mavlink.md) | Look up messages, commands and timeouts |
 | [Configuration](configuration.md) | Fill in the survey and fleet files |
+| [Flying several drones](several-drones.md) | See how drones are kept apart, and how to set them up |
 | [Operations](operations.md) | Fly a survey, and handle errors in the field |
 | [Requirements and tests](requirements.md) | Check what is required, and which test proves it |
 | [Design decisions](decisions.md) | Learn why the main choices were made |
@@ -28,7 +29,7 @@ For a visual version, open [technical-overview.html](drone_artifact/technical-ov
 | Parts still to choose | F9P board, base station or correction service, battery, radio control, telemetry radio |
 
 **Before flying more than one drone, read the [known risks](mission-and-safety.md#known-risks).**
-The most important one is about drones meeting in the air.
+Then follow [Flying several drones](several-drones.md).
 
 ## Changing the diagrams
 

@@ -4,9 +4,17 @@ The area is cut into parallel lines. Each drone gets a block of neighbouring
 lines, so drones never share airspace at survey height. Above it, each drone
 has its own transit altitude for flying to its block and back.
 
-The direction of the lines and the blocks are chosen so that the last drone is
-back as early as possible, counting the way out and back; then for the least
-flying in total.
+The blocks are chosen so that the longest flight is as short as possible,
+counting the way out and back; then for the least flying in total. Of the
+directions of the lines, the one is taken where the last drone is collected
+first, counting the wait before take-off and the walk to its landing point.
+
+Several drones are kept apart by place, not by timing. The block of a drone,
+with its own landing point in it, is its lane. A lane is convex and lanes do not
+overlap, so a drone that returns from anywhere in its lane stays in it, even if
+all drones return at once. Outside the lanes there is only one drone at a time:
+the next one takes off when the one before has reached its lane, and its way out
+stays clear of the lanes that are already in use.
 """
 
 import math
@@ -19,6 +27,9 @@ TRANSIT_CLEARANCE_M = 10.0  # lowest transit altitude above survey height
 TRANSIT_STEP_M = 5.0  # between the transit altitudes of two drones
 CEILING_MARGIN_M = 5.0  # stay this far below the altitude fence at max_altitude_m
 VERTICAL_SPEED_MPS = 1.5  # ArduPilot's default descent speed, its slowest vertical one
+WALKING_MPS = 1.2  # to collect a drone from its landing point
+ROUNDING_M = 0.01
+MIN_SEPARATION_M = 10.0  # two GPS errors of 3 m, 1 m of drone, and wind
 TURN_S = 4.0  # slowing down and speeding up again at each waypoint
 
 
@@ -34,6 +45,8 @@ class Route:
     speed_mps: float
     length_m: float
     duration_s: float
+    landing: tuple | None = None  # (lat, lon); None: where it took off
+    start_s: float = 0.0  # estimated wait until the drones before it have reached their lanes
 
 
 def plan(survey, drone_count):
@@ -42,15 +55,24 @@ def plan(survey, drone_count):
     corners = [frame.to_xy(*c) for c in survey.area]
     transits = [survey.altitude_m + TRANSIT_CLEARANCE_M + i * TRANSIT_STEP_M for i in range(drone_count)]
     directions = [_survey_lines(corners, survey.line_spacing_m, angle) for angle in _edge_angles(corners)]
-    splits = [_split(lines, survey, transits) for lines in directions if len(lines) >= drone_count]
-    if not splits:
+    enough = [lines for lines in directions if len(lines) >= drone_count]
+    if not enough:
         most = max(len(lines) for lines in directions)
         raise PlanError(f"{drone_count} drones for only {most} survey lines; use fewer drones")
 
-    routes = []
+    options = []
+    for lines in enough:
+        try:
+            options.append(_schedule(_split(lines, survey, transits), survey, transits))
+        except PlanError as error:
+            refused = error
+    if not options:
+        raise refused
+
     # Whole seconds, so that rounding errors do not decide between equal directions.
-    _, _, paths = min(splits, key=lambda split: (round(split[0]), round(split[1])))
-    for index, (path, transit) in enumerate(zip(paths, transits)):
+    _, _, paths, starts = min(options, key=lambda option: (round(option[0]), round(option[1])))
+    routes = []
+    for index, (path, start, transit) in enumerate(zip(paths, starts, transits)):
         if transit > survey.max_altitude_m - CEILING_MARGIN_M:
             raise PlanError(
                 f"drone {index + 1} needs a transit altitude of {transit:g} m, "
@@ -62,11 +84,24 @@ def plan(survey, drone_count):
                 f"drone {index + 1} needs {duration / 60:.1f} minutes, limit is "
                 f"{survey.max_flight_min:g}; use more drones or a smaller area"
             )
-        waypoints = [frame.to_latlon(*point) for point in path]
+        *waypoints, landing = [frame.to_latlon(*point) for point in path]
         routes.append(
-            Route(waypoints, survey.altitude_m, transit, survey.speed_mps, _length(path), duration)
+            Route(
+                waypoints, survey.altitude_m, transit, survey.speed_mps, _length(path), duration,
+                landing if drone_count > 1 else None, start,
+            )
         )
     return routes
+
+
+def check_starts(routes, starts):
+    """Refuse if a drone, from where it really stands, would come near a lane that is in use."""
+    frame = LocalFrame(*starts[0])
+    paths = [[frame.to_xy(*point) for point in (*r.waypoints, r.landing or start)] for r, start in zip(routes, starts)]
+    for i, (route, start) in enumerate(zip(routes, starts)):
+        for j, other in enumerate(routes):
+            if other.start_s < route.start_s:
+                _check_way_out(i, frame.to_xy(*start), paths[i], j, paths[j])
 
 
 def _edge_angles(corners):
@@ -111,12 +146,12 @@ def _crossings(corners, y):
 
 
 def _split(lines, survey, transits):
-    """Cut the lines into one block per drone.
-
-    Returns the duration of the longest flight, of all flights together, and the path of each drone.
-    """
+    """Cut the lines into one block per drone and return the path of each drone."""
     count = len(lines)
-    paths = {(i, j): _back_and_forth(lines[i:j]) for i in range(count) for j in range(i + 1, count + 1)}
+    several = len(transits) > 1
+    paths = {
+        (i, j): _back_and_forth(lines[i:j], several) for i in range(count) for j in range(i + 1, count + 1)
+    }
 
     def duration(drone, block):
         return _duration(paths[block], survey, transits[drone])
@@ -127,8 +162,8 @@ def _split(lines, survey, transits):
         seconds = duration(drone, block)
         return seconds if seconds <= longest else math.inf
 
-    total, blocks = _best_blocks(count, len(transits), duration_if_allowed, operator.add)
-    return longest, total, [paths[block] for block in blocks]
+    _, blocks = _best_blocks(count, len(transits), duration_if_allowed, operator.add)
+    return [paths[block] for block in blocks]
 
 
 def _best_blocks(count, drones, cost, combine):
@@ -146,28 +181,121 @@ def _best_blocks(count, drones, cost, combine):
     return best[count]
 
 
-def _back_and_forth(lines):
-    """Join the lines into the shortest path from and to the launch point (0, 0).
+def _back_and_forth(lines, own_landing):
+    """Join the lines into the shortest path from the launch point (0, 0) to the landing point.
 
-    Of the two directions to fly it, start at the end nearest the launch point.
+    The landing point, last in the path, is the launch point or the line end nearest to it.
+    Of equal paths, take the one that starts nearest the launch point.
     """
+    landing = min((p for line in lines for p in line), key=lambda p: math.hypot(*p)) if own_landing else (0.0, 0.0)
     candidates = []
     for ordered in (lines, lines[::-1]):
         for flip in (0, 1):
             path = []
             for i, (a, b) in enumerate(ordered):
                 path += [b, a] if (i + flip) % 2 else [a, b]
-            candidates.append(path)
+            candidates.append([*path, landing])
     return min(candidates, key=lambda path: (round(_length(path), 3), math.hypot(*path[0])))
 
 
 def _length(path):
-    """Metres from the launch point along the path and back to the launch point."""
-    points = [(0.0, 0.0), *path, (0.0, 0.0)]
+    points = [(0.0, 0.0), *path]
     return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
 
 
 def _duration(path, survey, transit):
     # Up to transit, down to survey height, up to transit again, down to land.
     vertical = 2 * transit + 2 * (transit - survey.altitude_m)
-    return _length(path) / survey.speed_mps + vertical / VERTICAL_SPEED_MPS + TURN_S * len(path)
+    return _length(path) / survey.speed_mps + vertical / VERTICAL_SPEED_MPS + TURN_S * (len(path) - 1)
+
+
+# --- keeping drones apart --------------------------------------------------
+
+
+def _schedule(paths, survey, transits):
+    """Return when the last drone is collected, the flying in total, the paths and the start times."""
+    for i, path in enumerate(paths):
+        for j in range(i):
+            apart = _clearance(path, paths[j])
+            if apart < MIN_SEPARATION_M - ROUNDING_M:
+                raise PlanError(
+                    f"drone {j + 1} and drone {i + 1} would fly {apart:.0f} m apart, less than "
+                    f"{MIN_SEPARATION_M:g} m; use a larger line_spacing_m or fewer drones"
+                )
+    durations = [_duration(path, survey, transit) for path, transit in zip(paths, transits)]
+    starts = [0.0] * len(paths)
+    now = 0.0
+    for drone in _take_off_order(paths, durations):
+        starts[drone] = now
+        climb = transits[drone] / VERTICAL_SPEED_MPS
+        now += climb + math.hypot(*paths[drone][0]) / survey.speed_mps + TURN_S
+    collected = max(
+        start + duration + math.hypot(*path[-1]) / WALKING_MPS
+        for start, duration, path in zip(starts, durations, paths)
+    )
+    return collected, sum(durations), paths, starts
+
+
+def _take_off_order(paths, durations):
+    """Longest flight first, as far as every way out stays clear of the lanes in use."""
+    waiting = sorted(range(len(paths)), key=lambda drone: durations[drone])
+    order = []
+    while waiting:  # find out who can be the last one
+        for drone in waiting:
+            try:
+                for other in waiting:
+                    if other != drone:
+                        _check_way_out(drone, (0.0, 0.0), paths[drone], other, paths[other])
+            except PlanError as error:
+                refused = error
+            else:
+                break
+        else:
+            raise refused
+        waiting.remove(drone)
+        order.insert(0, drone)
+    return order
+
+
+def _check_way_out(drone, start, path, other, other_path):
+    apart = _clearance([start, path[0]], other_path)
+    if apart < MIN_SEPARATION_M - ROUNDING_M:
+        raise PlanError(
+            f"drone {drone + 1} would pass the lane of drone {other + 1} at {max(apart, 0):.0f} m on its way out, "
+            f"less than {MIN_SEPARATION_M:g} m; move the launch point or the drone, or use fewer drones"
+        )
+
+
+def _clearance(a, b):
+    """Metres between the smallest convex shapes around two sets of points; negative if they overlap."""
+    a, b = _hull(a), _hull(b)
+    axes = [(q[1] - p[1], p[0] - q[0]) for shape in (a, b) for p, q in zip(shape, shape[1:] + shape[:1])]
+    axes += [(q[0] - p[0], q[1] - p[1]) for p in a for q in b]
+    gaps = []
+    for x, y in axes:
+        size = math.hypot(x, y)
+        if size > ROUNDING_M:
+            on_a = [(p[0] * x + p[1] * y) / size for p in a]
+            on_b = [(p[0] * x + p[1] * y) / size for p in b]
+            gaps.append(max(min(on_a) - max(on_b), min(on_b) - max(on_a)))
+    return max(gaps, default=0.0)
+
+
+def _hull(points):
+    """Corners of the smallest convex shape around the points (monotone chain)."""
+    points = sorted(set(points))
+    if len(points) < 3:
+        return points
+    halves = []
+    for ordered in (points, points[::-1]):
+        half = []
+        for p in ordered:
+            while len(half) > 1 and _turn(half[-2], half[-1], p) <= 0:
+                half.pop()
+            half.append(p)
+        halves += half[:-1]
+    return halves
+
+
+def _turn(a, b, c):
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])

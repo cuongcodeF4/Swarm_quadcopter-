@@ -43,6 +43,8 @@ def test_safety_params_enable_every_failsafe_and_fit_the_route():
         "RTL_CONE_SLOPE": 0,
         "RTL_ALT_FINAL_M": 0,
         "RALLY_TOTAL": 0,
+        "RALLY_INCL_HOME": 0,
+        "RALLY_LIMIT_KM": 0,
         "FS_THR_ENABLE": 1,
         "FS_GCS_ENABLE": 1,
         "FS_GCS_TIMEOUT": 5,

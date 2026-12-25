@@ -11,6 +11,7 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | P2 | The direction and the blocks bring the last drone back as early as possible | `test_the_last_drone_is_back_as_early_as_possible`, `test_lines_run_along_the_long_side_to_minimise_turns` |
 | P3 | Drones get separate blocks | `test_ten_drones_get_separate_strips` |
 | P4 | Each drone has its own transit altitude | `test_each_drone_has_its_own_transit_altitude_above_the_survey_height` |
+| P9 | Drones stay 10 m apart even if all return at once, at any moment | `test_drones_stay_apart_even_if_all_return_at_once` |
 | P5 | A plan that is too long, too high or has too many drones is refused | `test_impossible_plans_are_refused` |
 | P6 | Wrong configuration is refused with a clear message | `test_bad_survey_is_refused`, `test_bad_fleet_is_refused` |
 | P7 | The estimated time covers the whole flight, not only the lines | `test_duration_covers_the_whole_flight_not_only_the_lines` |
@@ -31,23 +32,25 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | B7 | No drone starts if one cannot be prepared | Simulator: `test_no_drone_starts_if_one_is_unreachable` |
 | B8 | The drone climbs to its transit altitude before moving sideways | `test_mission_climbs_to_transit_height_before_moving_and_ends_with_return` |
 | B9 | An unknown setting, a wrong drone ID, and a setting or mission that the drone refuses are reported | Simulator: `test_unknown_parameter_and_wrong_drone_id_are_reported`, `test_what_the_drone_refuses_is_reported` |
-| B10 | No drone arms if one is not ready | Simulator: `test_no_drone_is_armed_if_one_is_not_ready` |
-| B11 | No drone takes off if one cannot arm or loses its connection | Simulator: `test_armed_drones_are_disarmed_if_another_cannot_arm`, `test_no_drone_takes_off_if_a_connection_is_lost` |
+| B10 | No drone starts if one is not ready when `FLY` is typed | Simulator: `test_no_drone_is_armed_if_one_is_not_ready` |
+| B11 | A drone stays on the ground if the one before it cannot arm, or if it loses its own connection | Simulator: `test_no_other_drone_takes_off_if_the_one_before_cannot_arm`, `test_a_waiting_drone_that_loses_its_connection_stays_on_the_ground` |
 | B12 | Ctrl+C before take-off leaves every drone disarmed | Simulator: `test_ctrl_c_before_take_off_leaves_every_drone_disarmed` |
 | B13 | A drone reported as ready can be armed, even right after it was switched on | Simulator: `test_ready_means_that_arming_works_even_right_after_boot` |
 | B14 | A serial port, as used by a USB telemetry radio, can be opened | `test_a_radio_on_a_serial_port_can_be_opened` |
 | B15 | An armed drone gets no new settings or mission | Simulator: `test_an_armed_drone_gets_no_new_mission` |
+| B16 | The way out is checked from where the drones really stand | `test_a_drone_that_stands_too_far_from_the_launch_point_is_refused`, Simulator: `test_the_way_out_is_checked_from_where_the_drones_really_stand` |
 
 ## In flight
 
 | ID | Requirement | Proof |
 |---|---|---|
 | F1 | The drone passes within 3 m of each waypoint, holds height within 0.5 m and lands within 2 m of the launch point | Simulator: `test_whole_mission_is_flown_and_ends_at_the_launch_point` |
-| F2 | Two drones fly at the same time, and each lands where it took off | Simulator: `test_two_drones_fly_together` |
+| F2 | Two drones start 3 m apart, one after another, stay more than 10 m apart in the air, and land at their own spots | Simulator: `test_two_drones_fly_from_one_place_and_land_at_their_own_spots` |
 | F3 | The drone returns when the ground station goes silent, also if it was set up for another ground station ID or to hover after the return | Simulator: `test_drone_returns_when_the_ground_station_goes_silent` |
 | F4 | The drone returns on low battery, also if the battery failsafe timer was switched off | Simulator: `test_drone_returns_on_low_battery` |
 | F5 | Ctrl+C in flight, pressed once or twice, brings the drone home | Simulator: `test_ctrl_c_in_flight_brings_the_drone_home` |
 | F6 | The drone returns to the launch point, not to an old rally point | Simulator: `test_drone_returns_to_the_launch_point_and_not_to_an_old_rally_point` |
+| F10 | All drones return to their own spots when the ground station stops | Simulator: `test_all_drones_return_to_their_own_spots_when_the_ground_station_stops` |
 | F7 | The distance fence and a no-fly zone stored on the drone are active, also if the fence was already on with other limits | Simulator: `test_drone_returns_at_the_distance_fence`, `test_a_no_fly_zone_on_the_drone_stays_active` |
 | F8 | An unplugged radio or a closed connection is reported for its drone | `test_an_unplugged_radio_is_reported_for_its_drone`, `test_a_closed_network_connection_is_reported_without_flooding_the_screen` |
 | F9 | A landing more than 5 m from the take-off spot is reported | `test_a_drone_that_lands_somewhere_else_is_reported` |
@@ -75,7 +78,7 @@ or timing errors.
 
 | Gap | Why it matters |
 |---|---|
-| Drones keep a safe distance from each other for the whole flight | [Known risk 1](mission-and-safety.md#1-climbing-drones-pass-through-each-others-transit-altitudes). F2 checks only that both finish |
+| Drones keep a safe distance with real GPS errors and wind | The simulator has almost no GPS error. See [Flying several drones](several-drones.md#not-covered) |
 | Radio control loss, altitude fence and critical battery reactions | Each worked in one simulator flight on 2026-12-25, but no test in the suite covers them |
 | Behaviour with a real radio link: delay, lost messages | The simulator uses a perfect local connection |
 | Wind, real GPS errors, real battery | Needs flight tests |
@@ -85,8 +88,8 @@ or timing errors.
 
 | Command | What it runs | Time |
 |---|---|---|
-| `.venv/bin/pytest tests/unit` | 41 tests, no simulator | A few seconds |
+| `.venv/bin/pytest tests/unit` | 68 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 75 tests, simulator tests side by side | About a minute |
+| `./scripts/test.sh` | All 103 tests, simulator tests side by side | About a minute |
 
 On 2026-12-25 all 75 tests passed at commit `d649808`. Without the simulator, the tests that need it are skipped, not failed.

@@ -87,7 +87,8 @@ Other values:
 | `RTL_ALT_M` | The drone's own transit altitude | Height of the return |
 | `RTL_CONE_SLOPE` | 0 | Keeps that altitude even close to home |
 | `RTL_ALT_FINAL_M` | 0 | Lands the drone after the return. Any other value would leave it hovering |
-| `RALLY_TOTAL` | 0 | **Deletes the rally points on the drone**. Otherwise it could return to one of them instead of the launch point |
+| `RALLY_TOTAL` | 0 | **Deletes the rally points on the drone**. With several drones, one is written afterwards: the landing point |
+| `RALLY_INCL_HOME`, `RALLY_LIMIT_KM` | 0 | The drone returns to that point, never to the place of take-off |
 | `FS_OPTIONS` | 16 | A drone that a pilot is flying by hand does not return when the ground station goes silent. A drone flying its mission still does, which a simulator test proves |
 
 No-fly zones and polygon fences that were drawn on the drone stay there and stay active. The planner does not
@@ -108,29 +109,12 @@ know them: a route through one is flown until the edge, then the drone returns.
 
 ## Known risks
 
-These were found on 2026-12-25. Only the second is fixed.
+These were found on 2026-12-25. The first two are fixed.
 
-### 1. Climbing drones pass through each other's transit altitudes
+### 1. Fixed: drones could meet while climbing or returning
 
-Each drone has its own transit altitude, but it climbs and descends *through* the lower ones: above
-the launch point, and above the first and last waypoint of its block. Nothing checks whether a
-lower drone is crossing there at that moment.
-
-A calculation over 36 rectangular layouts (2 to 4 drones, launch spots 6 m apart, launch point on
-each side of the area) looked at how close one drone's transit line passes to another's climb or descent:
-
-| Where | Closest distance, sideways |
-|---|---|
-| Above the launch spots | Less than 1 m |
-| Above a block's first or last waypoint | Less than 1 m |
-
-The second value was 8 m before the survey was split by flight time. Now 15 of the 36 layouts are below 10 m there, before it was 2.
-
-These are distances between flight paths. A collision also needs both drones to be there at the same
-time. In three simulator flights of the example with three drones, which now start together, the closest
-was 6 m, side by side in the first climb. After the first 30 seconds it was at least 15 m.
-That depended only on the layout and the timing. **Until this is fixed, fly only one drone at a time**, with one `[[drones]]` block in the fleet file.
-Do not start two copies of the program instead: each would give its drone the same transit altitude.
+Each drone now has its own lane and landing point, and drones take off one after another.
+See [Flying several drones](several-drones.md) for the rules and for what they do not cover.
 
 ### 2. Fixed: Ctrl+C did not stop a drone that was still waiting to arm
 
@@ -146,5 +130,5 @@ all propellers have stopped. To stop a drone at once, use its radio control.
 | Mission Planner is connected at the same time, with the same ID (255) | Ctrl+C then does not bring the drones back. Use RTL in Mission Planner or the radio control |
 | The link is lost and never comes back | The drone returns by itself, but the program keeps showing `LINK LOST`. Watch the drone land, then press Ctrl+C |
 | "Battery critical" lands the drone where it is | Leave enough margin between the two voltages. Avoid areas over water or roads |
-| Several drones launch from one place | The program does not check the distance between them. Mark a separate launch spot for each |
+| Several drones wait at one place | The program cannot check the distance between them. Put them at least 3 m apart |
 | The old project in `legacy/` | Do not fly it. Its Raspberry Pi version ignores emergency stop |

@@ -118,11 +118,11 @@ sequenceDiagram
     V->>F: GUIDED, then wait for the pre-arm checks
     C->>O: Propellers clear?
     O->>C: FLY
-    C->>V: get_ready() again, then arm() on all drones
-    Note over C,F: One drone fails, or Ctrl+C: all are disarmed
+    C->>V: get_ready() again on all drones
     par each drone, in its own thread
-        C->>V: begin()
-        V->>F: start mission
+        Note over C: wait until the drone before is in its lane
+        C->>V: arm(), begin()
+        V->>F: arm, start mission
         F-->>V: mode is AUTO
         loop until disarmed
             V->>F: heartbeat, every second
@@ -137,15 +137,15 @@ sequenceDiagram
 | Stage | If one drone fails |
 |---|---|
 | Before the confirmation | No drone starts |
-| After the confirmation, before take-off | Every drone must arm before any takes off. If one cannot, all are disarmed |
+| After the confirmation | The drones start one after another. The ones after the failed drone stay on the ground |
 | In the air | The drones are independent |
 
 `plan` stops after the first step and needs no drone. `upload` stops before the confirmation.
 
 | Exit code | Meaning |
 |---|---|
-| 0 | The command succeeded. For `fly`: every drone finished its survey and landed where it took off |
-| 1 | An error, no confirmation, Ctrl+C, an unfinished survey, or a landing more than 5 m from where the drone took off |
+| 0 | The command succeeded. For `fly`: every drone finished its survey and landed at its landing point |
+| 1 | An error, no confirmation, Ctrl+C, an unfinished survey, or a landing more than 5 m from the landing point |
 | 2 | Wrong command line arguments |
 
 ## Limits

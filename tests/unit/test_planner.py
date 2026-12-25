@@ -4,7 +4,7 @@ import pytest
 
 from swarm_survey.config import Survey
 from swarm_survey.geometry import LocalFrame
-from swarm_survey.planner import PlanError, plan
+from swarm_survey.planner import PlanError, check_starts, plan
 
 ORIGIN = (21.0, 105.8)
 FRAME = LocalFrame(*ORIGIN)
@@ -94,13 +94,11 @@ def test_ten_drones_get_separate_strips():
         assert upper[0] - lower[-1] == pytest.approx(25, abs=0.1)
 
 
-def test_the_last_drone_is_back_as_early_as_possible():
-    # The best values come from a separate search over every block and direction. The direction
-    # with the fewest lines needs at least 5.06 minutes and 2868 m.
+def test_the_split_counts_the_way_out_and_not_only_the_lines():
+    # Splitting the 9 lines evenly would give 3 each. The way out makes that slower.
     field = [(-104, 33), (104, 33), (104, 233), (-104, 233)]
     routes = plan(survey(field, launch_m=(0, 0)), 3)
-    assert max(r.duration_s for r in routes) / 60 == pytest.approx(4.89, abs=0.01)
-    assert sum(r.length_m for r in routes) < 2530
+    assert max(r.duration_s for r in routes) < 288  # 3 lines each: 290 s
 
 
 def test_each_drone_has_its_own_transit_altitude_above_the_survey_height():
@@ -125,3 +123,91 @@ def test_duration_covers_the_whole_flight_not_only_the_lines():
 def test_impossible_plans_are_refused(changes, drones, message):
     with pytest.raises(PlanError, match=message):
         plan(survey(RECTANGLE, **changes), drones)
+
+
+# --- keeping several drones apart -----------------------------------------
+
+LAYOUTS = [  # corners of the area, launch point
+    ([(-104, 33), (104, 33), (104, 233), (-104, 233)], (0, 0)),
+    ([(-104, 33), (104, 33), (104, 233), (-104, 233)], (-104, 10)),
+    ([(-150, 10), (150, 10), (150, 110), (-150, 110)], (0, 0)),
+    ([(-60, 20), (60, 20), (60, 320), (-60, 320)], (0, 0)),
+    ([(-104, -100), (104, -100), (104, 100), (-104, 100)], (0, 0)),  # launch inside the area
+    (TRAPEZOID, (150, -20)),
+    (ROTATED, (0, -30)),
+]
+
+
+def flight(route, launch):
+    """Corner points of the flight, seen from above, and the seconds at which it passes them."""
+    points = [launch, launch, *to_metres(route), FRAME.to_xy(*route.landing)]
+    times = [route.start_s, route.start_s + 10]
+    for a, b in zip(points[1:], points[2:]):
+        times.append(times[-1] + math.dist(a, b) / 5.0)
+    return points, times
+
+
+def position(points, times, now):
+    for (a, start), (b, end) in zip(zip(points, times), zip(points[1:], times[1:])):
+        if start <= now <= end and end > start:
+            t = (now - start) / (end - start)
+            return a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])
+    return None  # on the ground
+
+
+@pytest.mark.parametrize("corners, launch", LAYOUTS)
+@pytest.mark.parametrize("drones", [2, 3, 4])
+def test_drones_stay_apart_even_if_all_return_at_once(corners, launch, drones):
+    routes = plan(survey(corners, launch_m=launch), drones)
+    flights = [flight(route, launch) for route in routes]
+    landings = [FRAME.to_xy(*route.landing) for route in routes]
+    last = max(times[-1] for _, times in flights)
+    for alarm in range(0, int(last), 7):
+        # Every drone that is in the air at this moment flies straight to its landing point.
+        flying = [(position(*f, alarm), landing) for f, landing in zip(flights, landings)]
+        flying = [(at, landing) for at, landing in flying if at]
+        for i, (a, home_a) in enumerate(flying):
+            for b, home_b in flying[:i]:
+                for step in range(0, 80):
+                    here = [
+                        (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+                        for p, q in ((a, home_a), (b, home_b))
+                        for t in [min(1.0, step * 5.0 / max(math.dist(p, q), 0.1))]
+                    ]
+                    assert math.dist(*here) >= 9.9, (alarm, here)
+
+
+def test_a_single_drone_lands_where_it_took_off():
+    (route,) = plan(survey(RECTANGLE), 1)
+    assert route.landing is None
+    assert route.start_s == 0
+
+
+def test_several_drones_take_off_one_after_another_and_land_at_their_own_spots():
+    routes = sorted(plan(survey(RECTANGLE, launch_m=(100, -30)), 3), key=lambda r: r.start_s)
+    assert routes[0].start_s == 0
+    for before, after in zip(routes, routes[1:]):
+        way_out = math.dist((100, -30), to_metres(before)[0]) / 5.0
+        climb = before.transit_altitude_m / 2.5
+        assert after.start_s > before.start_s + way_out + climb
+    spots = [FRAME.to_xy(*r.landing) for r in routes]
+    assert min(math.dist(a, b) for i, a in enumerate(spots) for b in spots[:i]) >= 10
+
+
+def test_lines_too_close_together_are_refused_for_several_drones():
+    assert plan(survey(RECTANGLE, line_spacing_m=8.0), 1)
+    with pytest.raises(PlanError, match="drone 1 and drone 2 .* 10 m"):
+        plan(survey(RECTANGLE, line_spacing_m=8.0), 2)
+
+
+def test_a_drone_that_stands_too_far_from_the_launch_point_is_refused():
+    # A launch point close to the area, so that a way out along its edge comes near the other lane.
+    launch = (0, 0)
+    routes = plan(survey([(-104, 12), (104, 12), (104, 212), (-104, 212)], launch_m=launch), 2)
+    second = max(range(2), key=lambda i: routes[i].start_s)
+    starts = [FRAME.to_latlon(-1.5, 0), FRAME.to_latlon(1.5, 0)]
+    check_starts(routes, starts)
+    first_lane = to_metres(routes[1 - second])
+    starts[second] = FRAME.to_latlon(*max(first_lane, key=lambda p: abs(p[0])))
+    with pytest.raises(PlanError, match=f"drone {second + 1} .* drone {2 - second}"):
+        check_starts(routes, starts)
