@@ -15,6 +15,8 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | P6 | Wrong configuration is refused with a clear message | `test_bad_survey_is_refused`, `test_bad_fleet_is_refused` |
 | P7 | The estimated time covers the whole flight, not only the lines | `test_duration_covers_the_whole_flight_not_only_the_lines` |
 | P8 | The route starts at the end nearest the launch point | `test_route_starts_at_the_end_nearest_the_launch_point` |
+| P9 | The example survey and fleet files can be loaded as they are | `test_shipped_examples_load` |
+| P10 | `plan` works without a drone | `test_plan_needs_no_drone` |
 
 ## Before the flight
 
@@ -32,6 +34,8 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 | B10 | No drone arms if one is not ready | Simulator: `test_no_drone_is_armed_if_one_is_not_ready` |
 | B11 | No drone takes off if one cannot arm or loses its connection | Simulator: `test_armed_drones_are_disarmed_if_another_cannot_arm`, `test_no_drone_takes_off_if_a_connection_is_lost` |
 | B12 | Ctrl+C before take-off leaves every drone disarmed | Simulator: `test_ctrl_c_before_take_off_leaves_every_drone_disarmed` |
+| B13 | A drone reported as ready can be armed, even right after it was switched on | Simulator: `test_ready_means_that_arming_works_even_right_after_boot` |
+| B14 | A serial port, as used by a USB telemetry radio, can be opened | `test_a_radio_on_a_serial_port_can_be_opened` |
 | B15 | An armed drone gets no new settings or mission | Simulator: `test_an_armed_drone_gets_no_new_mission` |
 
 ## In flight
@@ -85,4 +89,4 @@ or timing errors.
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
 | `./scripts/test.sh` | All 75 tests, simulator tests side by side | About a minute |
 
-On 2026-12-25 all 44 tests passed at commit `915d556`. Without the simulator, the tests that need it are skipped, not failed.
+On 2026-12-25 all 75 tests passed at commit `d649808`. Without the simulator, the tests that need it are skipped, not failed.

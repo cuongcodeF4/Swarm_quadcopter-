@@ -14,12 +14,11 @@ Dashed purple lines are planned and have no code yet.
 
 Three rules shape the design:
 
-1. **The mission runs on the flight controller.** The ground station uploads it and then only
-   watches. A drone that loses the ground station, the radio or its payload still comes home.
-2. **Nothing counts as done until the drone confirms it.** Each setting and mission item is read
-   back, and each command waits for its acknowledgement and for telemetry that proves the effect.
-3. **Drones do not talk to each other.** They are kept apart by the plan: separate blocks at
-   survey height and a different transit altitude for each drone.
+| Rule | What it means |
+|---|---|
+| **The mission runs on the flight controller** | The ground station uploads it and then only watches. A drone that loses the ground station, the radio or its payload still comes home |
+| **Nothing counts as done until the drone confirms it** | Each setting and mission item is read back, and each command waits for its acknowledgement and for telemetry that proves the effect |
+| **Drones do not talk to each other** | They are kept apart by the plan: separate blocks at survey height and a different transit altitude for each drone |
 
 ## Software components
 
@@ -135,10 +134,13 @@ sequenceDiagram
     C-->>O: result per drone, exit code
 ```
 
-- If any drone fails before the confirmation, no drone starts.
-- After the confirmation every drone must arm before any takes off. If one cannot, all are disarmed.
-- Once in the air the drones are independent.
-- `plan` stops after the first step and needs no drone. `upload` stops before the confirmation.
+| Stage | If one drone fails |
+|---|---|
+| Before the confirmation | No drone starts |
+| After the confirmation, before take-off | Every drone must arm before any takes off. If one cannot, all are disarmed |
+| In the air | The drones are independent |
+
+`plan` stops after the first step and needs no drone. `upload` stops before the confirmation.
 
 | Exit code | Meaning |
 |---|---|
@@ -148,9 +150,10 @@ sequenceDiagram
 
 ## Limits
 
-- **Flat ground only.** Heights are above the launch point. There is no terrain data.
-- **Convex areas only.** Split an L-shaped field into two surveys.
-- **No resume.** After an unfinished survey, the whole area is planned again.
-- **No security on the link.** The tool does not use MAVLink signing, so anyone who can reach the
-  link can command the drone. Use a private radio link or network.
-- **One ground station computer** connects to every drone.
+| Limit | Detail |
+|---|---|
+| **Flat ground only** | Heights are above the launch point. There is no terrain data |
+| **Convex areas only** | Split an L-shaped field into two surveys |
+| **No resume** | After an unfinished survey, the whole area is planned again |
+| **No security on the link** | The tool does not use MAVLink signing, so anyone who can reach the link can command the drone. Use a private radio link or network |
+| **One ground station computer** | It connects to every drone |

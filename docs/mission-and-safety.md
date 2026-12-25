@@ -80,21 +80,31 @@ voltages with that delay in mind.
 
 Other values:
 
-- `FENCE_ALT_MAX` is `max_altitude_m`. `FENCE_RADIUS` is the farthest waypoint + 40 m.
-- `RTL_ALT_M` is the drone's own transit altitude. `RTL_CONE_SLOPE` = 0 keeps that altitude even close to home.
-- `RTL_ALT_FINAL_M` = 0 lands the drone after the return. Any other value would leave it hovering.
-- `RALLY_TOTAL` = 0 **deletes the rally points on the drone**. Otherwise it could return to one of them instead of the launch point.
-- No-fly zones and polygon fences that were drawn on the drone stay there and stay active. The planner does not
-  know them: a route through one is flown until the edge, then the drone returns.
-- `FS_OPTIONS` = 16 means a drone that a pilot is flying by hand does not return when the ground station
-  goes silent. A drone flying its mission still does, which a simulator test proves.
+| Parameter | Value | Effect |
+|---|---|---|
+| `FENCE_ALT_MAX` | `max_altitude_m` | Highest altitude allowed by the fence |
+| `FENCE_RADIUS` | Farthest waypoint + 40 m | Largest distance allowed by the fence |
+| `RTL_ALT_M` | The drone's own transit altitude | Height of the return |
+| `RTL_CONE_SLOPE` | 0 | Keeps that altitude even close to home |
+| `RTL_ALT_FINAL_M` | 0 | Lands the drone after the return. Any other value would leave it hovering |
+| `RALLY_TOTAL` | 0 | **Deletes the rally points on the drone**. Otherwise it could return to one of them instead of the launch point |
+| `FS_OPTIONS` | 16 | A drone that a pilot is flying by hand does not return when the ground station goes silent. A drone flying its mission still does, which a simulator test proves |
+
+No-fly zones and polygon fences that were drawn on the drone stay there and stay active. The planner does not
+know them: a route through one is flown until the edge, then the drone returns.
 
 ## Checks before take-off
 
-`prepare()` stops with an error if the drone is already armed, has no battery monitor, has no GPS
-position within 60 seconds, or is more than 30 m from the planned launch point. It also stops if the battery
-has more than 1.5 times `battery_low_volt`, for example because that was given per cell, or if a
-setting or mission item does not read back exactly as planned.
+`prepare()` stops with an error in any of these cases:
+
+| Check | Stops if |
+|---|---|
+| Armed state | The drone is already armed |
+| Battery monitor | There is none |
+| Battery voltage | It is more than 1.5 times `battery_low_volt`, for example because that was given per cell |
+| GPS position | There is none within 60 seconds |
+| Launch point | The drone is more than 30 m from the planned one |
+| Read-back | A setting or mission item does not read back exactly as planned |
 
 ## Known risks
 

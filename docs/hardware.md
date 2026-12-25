@@ -50,13 +50,14 @@ battery: without a fuse on its branch, a short circuit in the payload could brin
 
 ## To decide or check
 
-1. **F9P board.** It must bring out both the pulse and `GPRMC` at 3.3 V, and also send raw data to the Raspberry Pi.
-2. **Corrections.** Own base station, or a network service (CORS).
-3. **Battery.** Weigh the complete drone, then set the two voltage thresholds from the battery's data sheet.
-4. **Power module.** Check that the PM02 version is analog, and that its current rating covers full throttle.
-5. **Mounting.** Mount the LiDAR with its axis level (see above) and check the view for legs and propellers. Measure the offset between the F9P antenna and the LiDAR. The map needs it.
-6. **LiDAR line spacing.** The example's 25 m is not based on a LiDAR coverage calculation. In the [Gazebo simulation](../sim/README.md) it
-   covered the whole test area at 25 m height, but the simulated LiDAR does not copy the Mid-360's own scan pattern.
+| # | Topic | What to decide or check |
+|---|---|---|
+| 1 | **F9P board** | It must bring out both the pulse and `GPRMC` at 3.3 V, and also send raw data to the Raspberry Pi |
+| 2 | **Corrections** | Own base station, or a network service (CORS) |
+| 3 | **Battery** | Weigh the complete drone, then set the two voltage thresholds from the battery's data sheet |
+| 4 | **Power module** | Check that the PM02 version is analog, and that its current rating covers full throttle |
+| 5 | **Mounting** | Mount the LiDAR with its axis level (see above) and check the view for legs and propellers. Measure the offset between the F9P antenna and the LiDAR. The map needs it |
+| 6 | **LiDAR line spacing** | The example's 25 m is not based on a LiDAR coverage calculation. In the [Gazebo simulation](../sim/README.md) it covered the whole test area at 25 m height, but the simulated LiDAR does not copy the Mid-360's own scan pattern |
 
 ## Sources
 
