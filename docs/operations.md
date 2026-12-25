@@ -62,6 +62,7 @@ up to a minute to end.
 | `cannot open ...` | Port missing or in use | Check the cable, close other programs |
 | `parameter ... not found` | ArduPilot older than 4.7 | Update the firmware |
 | `BATT_MONITOR is 0` | Battery monitor not set up | Set it up on the flight controller |
+| `battery has ... V, but battery_low_volt is ...` | Voltages in the fleet file are per cell, or for another battery | Correct the fleet file |
 | `is ... m from the planned launch point` | Wrong survey file, or wrong place | Move the drone or correct `launch` |
 | `no GPS position` | No satellites yet | Wait under open sky and try again |
 | `not ready to arm`, followed by reasons | Pre-arm checks failed | Solve the listed reasons. Do not switch the checks off |

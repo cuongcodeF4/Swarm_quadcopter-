@@ -45,7 +45,7 @@ also have settings that quietly break the return.
 ### 7. Flat-earth coordinates
 
 **Decision:** Plan in local metres around the launch point.
-**Why:** Simple, and accurate to centimetres over a few kilometres.
+**Why:** Simple, and distances are within 0.7 % of the real ones.
 **Cost:** Not suitable for much larger areas.
 
 ### 8. Two GNSS receivers

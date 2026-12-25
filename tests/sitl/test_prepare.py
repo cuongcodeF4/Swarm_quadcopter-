@@ -1,9 +1,10 @@
 import dataclasses
 
 import pytest
-from conftest import SURVEY
+from conftest import LAUNCH, SURVEY
+from pymavlink.dialects.v20 import ardupilotmega as mav
 
-from swarm_survey.mission import mission_items
+from swarm_survey.mission import Item, mission_items
 from swarm_survey.planner import plan
 from swarm_survey.vehicle import Vehicle, VehicleError
 
@@ -25,6 +26,48 @@ def test_a_different_mission_on_board_is_detected(sitl):
         items[4] = dataclasses.replace(items[4], alt=26.0)
         with pytest.raises(VehicleError, match="item 4"):
             vehicle.verify(items)
+
+
+@pytest.mark.parametrize("coordinate", ["lat", "lon"])
+def test_a_waypoint_stored_in_another_place_is_refused(sitl, monkeypatch, coordinate):
+    (route,) = plan(SURVEY, 1)
+    upload = Vehicle.upload
+
+    def upload_with_an_error(self, items):
+        moved = dataclasses.replace(items[4], **{coordinate: getattr(items[4], coordinate) + 0.0001})
+        upload(self, [*items[:4], moved, *items[5:]])
+
+    monkeypatch.setattr(Vehicle, "upload", upload_with_an_error)
+    with Vehicle(sitl()) as vehicle:
+        with pytest.raises(VehicleError, match="item 4"):
+            vehicle.prepare(route, SURVEY)
+
+
+def test_what_the_drone_refuses_is_reported(sitl):
+    with Vehicle(sitl()) as vehicle:
+        vehicle.position()
+        with pytest.raises(VehicleError, match="FENCE_ACTION did not take the value 300"):
+            vehicle.set_params({"FENCE_ACTION": 300})  # it keeps the largest value it can store
+        impossible = Item(mav.MAV_CMD_NAV_WAYPOINT, lat=100.0, lon=105.0, alt=25.0)
+        with pytest.raises(VehicleError, match="mission refused"):
+            vehicle.upload([Item(mav.MAV_CMD_NAV_WAYPOINT, *LAUNCH), impossible])
+
+
+def test_an_armed_drone_gets_no_new_mission(sitl):
+    (route,) = plan(SURVEY, 1)
+    with Vehicle(sitl()) as vehicle:
+        vehicle.get_ready(60)
+        vehicle.arm()
+        with pytest.raises(VehicleError, match="already armed"):
+            vehicle.prepare(route, SURVEY)
+
+
+def test_voltages_for_another_battery_are_refused(sitl):
+    (route,) = plan(SURVEY, 1)
+    per_cell = dataclasses.replace(sitl(), battery_low_volt=3.6, battery_critical_volt=3.5)
+    with Vehicle(per_cell) as vehicle:
+        with pytest.raises(VehicleError, match="battery_low_volt"):
+            vehicle.prepare(route, SURVEY)
 
 
 def test_unknown_parameter_and_wrong_drone_id_are_reported(sitl):

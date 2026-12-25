@@ -50,7 +50,7 @@ def test_two_drones_fly_together(sitl, tmp_path, monkeypatch, capsys):
 
 def test_nothing_is_armed_without_confirmation(sitl, tmp_path, monkeypatch, capsys):
     files = write_config(tmp_path, [sitl()])
-    monkeypatch.setattr("builtins.input", lambda prompt: "")
+    monkeypatch.setattr("builtins.input", lambda prompt: "no")
     assert main(["fly", *files]) == 1
     assert "not started" in capsys.readouterr().out
 

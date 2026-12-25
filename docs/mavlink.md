@@ -41,7 +41,7 @@ After `MISSION_START` the program sends only heartbeats.
 | `HEARTBEAT` | Flight mode, armed or not |
 | `GLOBAL_POSITION_INT` | Position, height, whether the link works |
 | `MISSION_CURRENT` | Progress, survey complete |
-| `SYS_STATUS` | Pre-arm checks passed |
+| `SYS_STATUS` | Battery voltage, pre-arm checks passed |
 | `STATUSTEXT` | The last five warnings since the latest command, added to error messages |
 | `COMMAND_ACK`, `PARAM_VALUE`, `MISSION_*` | Replies |
 

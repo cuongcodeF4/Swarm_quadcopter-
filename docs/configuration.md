@@ -12,9 +12,9 @@ Example: [survey.example.toml](../config/survey.example.toml). Copy it for each 
 | `name` | | Name of the survey | |
 | `area` | degrees | Corners as `[latitude, longitude]`, in order around the edge | At least 3, convex |
 | `launch` | degrees | Where the drones take off and land | Each drone must be within 30 m of it |
-| `altitude_m` | m | Survey height above the launch point | More than 0 |
-| `speed_mps` | m/s | Ground speed | More than 0 |
-| `line_spacing_m` | m | Largest distance between two lines | More than 0 |
+| `altitude_m` | m | Survey height above the launch point | At least 5 |
+| `speed_mps` | m/s | Ground speed | More than 0, at most 20 |
+| `line_spacing_m` | m | Largest distance between two lines | 1 to 200 |
 | `max_altitude_m` | m | Altitude fence. Also check the legal limit where you fly | At least 5 m above the highest transit altitude |
 | `max_flight_min` | min | Longest estimated flight per drone | Set it well below what the battery allows |
 
@@ -29,7 +29,7 @@ Example: [fleet.toml](../config/fleet.toml). Add one `[[drones]]` block per dron
 | `id` | Drone number | 1 to 254, different for each drone, equal to `MAV_SYSID` on the flight controller |
 | `connection` | Address of the drone | Different for each drone |
 | `baud` | Serial speed | Required, but used only for serial ports |
-| `battery_low_volt` | The drone returns below this voltage | Above `battery_critical_volt` |
+| `battery_low_volt` | The drone returns below this voltage. For the whole battery, not per cell | Above `battery_critical_volt`. The measured voltage may be at most 1.5 times this value |
 | `battery_critical_volt` | The drone lands below this voltage | More than 0 |
 
 Blocks go to the drones in order of `id`: the lowest gets the first block and the lowest transit altitude.

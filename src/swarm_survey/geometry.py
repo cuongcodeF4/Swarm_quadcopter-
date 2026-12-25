@@ -6,7 +6,7 @@ EARTH_RADIUS_M = 6378137.0
 
 
 class LocalFrame:
-    """Flat-earth frame around an origin. Good to centimetres over a few kilometres."""
+    """Flat-earth frame around an origin. Distances are within 0.7 % of the real ones."""
 
     def __init__(self, lat, lon):
         self._lat = lat

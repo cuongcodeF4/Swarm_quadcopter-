@@ -18,7 +18,7 @@ purple lines belong to the planned payload.
 | Survey GNSS | F9P class, RTK or PPK | Class chosen, board open | Accurate position for the map |
 | Onboard computer | Raspberry Pi 5 | Chosen | Records LiDAR and GNSS |
 | Power module | Holybro PM02 | Proposed, comes with the X650 kit | Powers the Pixhawk and measures the battery |
-| Payload supply | 12 V and 5 V regulators | Open | Powers the LiDAR and the Raspberry Pi |
+| Payload supply | 12 V and 5 V regulators, behind their own fuse | Open | Powers the LiDAR and the Raspberry Pi |
 | Battery | 6S LiPo | Capacity and model open | The example thresholds in `fleet.toml` assume 6S |
 | Telemetry radio, radio control, base station or correction service | | Open | |
 
@@ -34,7 +34,8 @@ purple lines belong to the planned payload.
 | F9P | Mid-360, pin 10 | `GPRMC` text, 3.3 V serial | 9600 baud, 8 data bits, no parity |
 | F9P | Raspberry Pi 5 | Raw GNSS data | USB or serial, open |
 
-The payload has no connection to the flight controller, so a payload fault cannot change the flight.
+The payload has no data link to the flight controller, so it cannot command the flight. It does share the flight
+battery: without a fuse on its branch, a short circuit in the payload could bring the drone down.
 
 ## Limits that affect the choices
 

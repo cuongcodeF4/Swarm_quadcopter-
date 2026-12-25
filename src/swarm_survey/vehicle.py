@@ -19,6 +19,7 @@ from .mission import GROUND_STATION_ID, mission_items, safety_params
 
 HEARTBEAT_S = 1.0
 MAX_LAUNCH_ERROR_M = 30.0
+MAX_BATTERY_RATIO = 1.5  # measured voltage / battery_low_volt; a full LiPo has about 1.2
 # Both mean "metres above home"; ArduPilot takes the second and reports the first.
 ABOVE_HOME = (mav.MAV_FRAME_GLOBAL_RELATIVE_ALT, mav.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT)
 
@@ -101,6 +102,12 @@ class Vehicle:
         away = distance_m(survey.launch, self.position())
         if away > MAX_LAUNCH_ERROR_M:
             raise self._error(f"is {away:.0f} m from the planned launch point")
+        volt = self._wait("SYS_STATUS", 5, "no battery voltage").voltage_battery / 1000
+        if volt > MAX_BATTERY_RATIO * self.drone.battery_low_volt:
+            raise self._error(
+                f"battery has {volt:.1f} V, but battery_low_volt is {self.drone.battery_low_volt:g}; "
+                "give the voltage of the whole battery, not of one cell"
+            )
         self.set_params(safety_params(route, survey.launch, self.drone, survey.max_altitude_m))
         # If the fence was already on, the drone ignores a new FENCE_TYPE until this command.
         self._command(mav.MAV_CMD_DO_FENCE_ENABLE, 1)

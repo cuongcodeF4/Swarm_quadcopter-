@@ -22,16 +22,17 @@ real ArduPilot firmware (4.7.3) flying a simulated drone. Nothing has been teste
 |---|---|---|
 | B1 | Every failsafe is switched on and fits the route | `test_safety_params_enable_every_failsafe_and_fit_the_route` |
 | B2 | A drone far from the launch point is refused | Simulator: `test_mission_is_refused_away_from_the_planned_launch_point` |
-| B3 | A different mission on board is detected | Simulator: `test_a_different_mission_on_board_is_detected` |
-| B4 | A drone without a battery monitor is refused | Simulator: `test_battery_monitor_must_be_configured` |
+| B3 | A different mission on board is detected, and stops the preparation | Simulator: `test_a_different_mission_on_board_is_detected`, `test_a_waypoint_stored_in_another_place_is_refused` |
+| B4 | A drone without a battery monitor, or with voltages meant for another battery, is refused | Simulator: `test_battery_monitor_must_be_configured`, `test_voltages_for_another_battery_are_refused` |
 | B5 | `upload` never starts a drone | Simulator: `test_upload_leaves_the_mission_on_the_drone_without_starting_it` |
 | B6 | Nothing arms without the word `FLY` | Simulator: `test_nothing_is_armed_without_confirmation` |
 | B7 | No drone starts if one cannot be prepared | Simulator: `test_no_drone_starts_if_one_is_unreachable` |
 | B8 | The drone climbs to its transit altitude before moving sideways | `test_mission_climbs_to_transit_height_before_moving_and_ends_with_return` |
-| B9 | An unknown setting or a wrong drone ID is reported | Simulator: `test_unknown_parameter_and_wrong_drone_id_are_reported` |
+| B9 | An unknown setting, a wrong drone ID, and a setting or mission that the drone refuses are reported | Simulator: `test_unknown_parameter_and_wrong_drone_id_are_reported`, `test_what_the_drone_refuses_is_reported` |
 | B10 | No drone arms if one is not ready | Simulator: `test_no_drone_is_armed_if_one_is_not_ready` |
 | B11 | No drone takes off if one cannot arm or loses its connection | Simulator: `test_armed_drones_are_disarmed_if_another_cannot_arm`, `test_no_drone_takes_off_if_a_connection_is_lost` |
 | B12 | Ctrl+C before take-off leaves every drone disarmed | Simulator: `test_ctrl_c_before_take_off_leaves_every_drone_disarmed` |
+| B15 | An armed drone gets no new settings or mission | Simulator: `test_an_armed_drone_gets_no_new_mission` |
 
 ## In flight
 
@@ -80,8 +81,8 @@ or timing errors.
 
 | Command | What it runs | Time |
 |---|---|---|
-| `.venv/bin/pytest tests/unit` | 36 tests, no simulator | A few seconds |
+| `.venv/bin/pytest tests/unit` | 41 tests, no simulator | A few seconds |
 | `./scripts/get_sitl.sh` | Downloads the simulator, once, Linux x86_64 only | |
-| `./scripts/test.sh` | All 65 tests, simulator tests side by side | About a minute |
+| `./scripts/test.sh` | All 75 tests, simulator tests side by side | About a minute |
 
 On 2026-12-25 all 44 tests passed at commit `915d556`. Without the simulator, the tests that need it are skipped, not failed.

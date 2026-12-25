@@ -1,5 +1,6 @@
 """Load and check the survey and fleet files."""
 
+import math
 import tomllib
 from dataclasses import dataclass, fields
 
@@ -34,8 +35,15 @@ class Drone:
 def load_survey(path):
     survey = _build(Survey, _read(path), path)
     for name in ("altitude_m", "speed_mps", "line_spacing_m", "max_altitude_m", "max_flight_min"):
-        if not getattr(survey, name) > 0:
-            raise ConfigError(f"{path}: {name} must be greater than 0")
+        if not 0 < getattr(survey, name) < math.inf:
+            raise ConfigError(f"{path}: {name} must be a finite number greater than 0")
+    # Wide limits, to catch typing mistakes such as 2.5 instead of 25.
+    if survey.altitude_m < 5:
+        raise ConfigError(f"{path}: altitude_m must be at least 5")
+    if survey.speed_mps > 20:
+        raise ConfigError(f"{path}: speed_mps must be at most 20")
+    if not 1 <= survey.line_spacing_m <= 200:
+        raise ConfigError(f"{path}: line_spacing_m must be 1 to 200")
     if len(survey.area) < 3:
         raise ConfigError(f"{path}: area needs at least 3 corners")
     for lat, lon in [*survey.area, survey.launch]:

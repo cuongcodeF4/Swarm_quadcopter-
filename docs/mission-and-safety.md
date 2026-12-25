@@ -92,7 +92,8 @@ Other values:
 ## Checks before take-off
 
 `prepare()` stops with an error if the drone is already armed, has no battery monitor, has no GPS
-position within 60 seconds, or is more than 30 m from the planned launch point. It also stops if a
+position within 60 seconds, or is more than 30 m from the planned launch point. It also stops if the battery
+has more than 1.5 times `battery_low_volt`, for example because that was given per cell, or if a
 setting or mission item does not read back exactly as planned.
 
 ## Known risks
