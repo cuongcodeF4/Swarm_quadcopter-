@@ -72,7 +72,7 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 #say{font-size:clamp(19px,2.2vw,24px);font-weight:600;margin-top:22px;min-height:2.7em;line-height:1.35}
 #acc{height:clamp(270px,38vw,430px)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin-top:26px}
-.two h3{margin-top:14px}.two p{margin-top:6px;color:var(--soft)}.two svg.g{height:280px;border:1px solid var(--line);border-radius:8px}
+.two h3{margin-top:14px}.two p{margin-top:6px;color:var(--soft)}.two svg.g{height:380px;border:1px solid var(--line);border-radius:8px}
 #bug{background:var(--ground)}#bug svg.g{background:#fff}
 #now ul{list-style:none;margin:10px 0 0;padding:0}#now li{padding:12px 0;border-top:1px solid var(--line)}#now li:last-child{border-bottom:1px solid var(--line)}
 @media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}#chap button{font-size:13px}#rows{margin-inline:16px}#posts div{width:92px}#model{height:470px}}
@@ -81,11 +81,11 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 <section id="hero"><div class="in">
 <h1>Drone tự bay đo địa hình</h1>
 <p class="lead">Khoanh một vùng đất. Máy tính chia việc, từng drone tự bay, quét mặt đất rồi tự về.</p></div>
-<div id="stage" role="img" aria-label="Mô phỏng 3D: ba drone cất cánh, quét ba phần của khu đất rồi bay về"></div></section>
+<div id="stage" role="img" aria-label="Mô phỏng 3D: ba drone lần lượt cất cánh, mỗi chiếc quét một làn rồi đáp ở điểm riêng"></div></section>
 <section id="ctl"><div class="in">
 <button id="play" aria-label="Dừng hoặc chạy"><svg viewBox="0 0 24 24"><path id="pp" fill="#fff" d=""/></svg></button>
 <p id="cap">Khoanh vùng đất cần đo.</p><div id="chap"></div>
-<p class="note">Đây là đích đến: hiện mới bay trong máy mô phỏng, phần quét chưa làm. Đường bay do phần mềm thật tính. Drone và tốc độ được phóng to cho dễ nhìn.</p>
+<p class="note">Đây là đích đến: hiện mới bay trong máy mô phỏng, phần quét chưa làm. Đường bay do phần mềm thật tính. Drone, tốc độ và khoảng cách lúc chờ được phóng to cho dễ nhìn.</p>
 </div></section>
 
 <section class="band" id="archs"><div class="in">
@@ -109,29 +109,29 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 
 <section class="band" id="states" style="padding-bottom:0"><div class="in">
 <h2>Các trạng thái của drone</h2>
-<p class="lead">Trước khi bay, cả đội phải cùng sẵn sàng. Khi đã bay, mỗi drone tự xử lý. Bấm để xem từng trường hợp.</p>
+<p class="lead">Cả đội phải cùng sẵn sàng, rồi từng drone cất cánh. Khi đã bay, mỗi drone tự xử lý. Bấm để xem từng trường hợp.</p>
 <div class="seg" id="sms"></div><p id="smc"></p>
-<svg id="sm" style="margin-top:14px" role="img" aria-label="Sơ đồ trạng thái: tự kiểm tra, chờ lệnh, khởi động, bay quét, bay về, đã hạ cánh. Lỗi trước khi bay thì không drone nào bay. Pin sắp cạn thì hạ cánh tại chỗ."></svg>
+<svg id="sm" style="margin-top:14px" role="img" aria-label="Sơ đồ trạng thái: tự kiểm tra, chờ lệnh, khởi động, bay quét, bay về, đã hạ cánh. Drone lỗi trước khi bay thì ở lại mặt đất. Pin sắp cạn thì hạ cánh tại chỗ."></svg>
 </div></section>
 
 <section class="band" id="safe"><div class="in">
 <h2>Khi có sự cố</h2>
-<p class="lead">Drone tự xử lý, không cần laptop. Chọn một sự cố để xem.</p>
+<p class="lead">Drone tự xử lý, không cần laptop. Chọn một sự cố để xem. Ví dụ này bay một drone; khi bay nhiều drone, mỗi chiếc về điểm đáp riêng của nó.</p>
 <div id="ev"></div><p id="say" aria-live="polite"></p>
 <svg id="acc" role="img" aria-label="Biểu đồ độ cao và khoảng cách của drone khi có sự cố"></svg>
 </div></section>
 
 <section class="band" id="bug"><div class="in">
-<h2>Một lỗi chưa sửa, một lỗi đã sửa</h2>
-<p class="lead">Vì lỗi thứ nhất, hiện <b style="color:var(--ink)">chỉ bay một drone mỗi lần</b>.</p>
+<h2>Nhiều drone bay mà không va nhau</h2>
+<p class="lead">Mỗi drone có một làn bay và một điểm đáp riêng. Mỗi lúc chỉ một drone được ở ngoài làn.</p>
 <div class="two">
-<div><svg class="g" id="ra" role="img" aria-label="Drone 2 bay lên cắt qua đường bay của drone 1"></svg><h3>Chưa sửa: hai đường bay có thể cắt nhau</h3><p>Mỗi drone có độ cao riêng. Nhưng khi lên hoặc xuống, nó đi xuyên qua độ cao của drone khác.</p></div>
-<div><svg class="g" id="rb" role="img" aria-label="Lệnh dừng khi hai drone đang khởi động, sau đó cả hai tắt máy"></svg><h3>Đã sửa: lệnh dừng trước khi cất cánh</h3><p>Bấm Ctrl+C trước khi bay thì không drone nào cất cánh, cánh quạt đang quay cũng dừng. Phần mềm có thể cần tới một phút mới tắt. Hãy đứng xa tới khi phần mềm đã tắt và cánh quạt dừng hẳn.</p></div>
+<div><svg class="g" id="ra" role="img" aria-label="Ba drone lần lượt bay vào làn của mình và đáp ở điểm riêng"></svg><h3>Mỗi drone một làn</h3><p>Chuyến bay đã ghi lại trong máy mô phỏng: hai drone đang bay luôn cách nhau ít nhất 23 m. Drone bay ra khỏi làn thì tự về điểm đáp. Phần mềm từ chối kế hoạch có hai drone gần nhau dưới 10 m.</p></div>
+<div><svg class="g" id="rb" role="img" aria-label="Lệnh dừng khi drone 1 đã khởi động và drone 2 đang chờ, sau đó không drone nào bay"></svg><h3>Lệnh dừng trước khi cất cánh</h3><p>Bấm Ctrl+C trước khi bay thì không drone nào cất cánh, cánh quạt đang quay cũng dừng. Phần mềm có thể cần tới một phút mới tắt. Hãy đứng xa tới khi phần mềm đã tắt và cánh quạt dừng hẳn.</p></div>
 </div></div></section>
 
 <section class="band" id="now"><div class="in"><h2>Tiến độ</h2><div class="two">
-<div><h3 style="color:var(--c)">Đã chạy trong máy mô phỏng</h3><ul><li>Vẽ đường bay</li><li>Gửi và đọc lại nhiệm vụ</li><li>Bay, theo dõi, tự về nhà</li></ul></div>
-<div><h3 style="color:var(--a)">Chưa làm</h3><ul><li>Bay bằng drone thật</li><li>Quét và ghi dữ liệu LiDAR</li><li>Sửa lỗi hai đường bay cắt nhau</li></ul></div>
+<div><h3 style="color:var(--c)">Đã chạy trong máy mô phỏng</h3><ul><li>Vẽ đường bay</li><li>Gửi và đọc lại nhiệm vụ</li><li>Bay, theo dõi, tự về nhà</li><li>Nhiều drone, mỗi chiếc một làn</li></ul></div>
+<div><h3 style="color:var(--a)">Chưa làm</h3><ul><li>Bay bằng drone thật</li><li>Quét và ghi dữ liệu LiDAR</li></ul></div>
 </div></div></section>
 
 <script>/**
@@ -145,7 +145,7 @@ code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--soft);overflow-w
 {
 const $=i=>document.getElementById(i), cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, HEX=['#d9480f','#1558d6','#0b7f6e'];
-const ROUTES=[{"z": 35.0, "w": [[23.1, 33.4], [23.1, 233.8], [46.2, 233.8], [46.2, 33.4], [69.3, 33.4], [69.3, 233.8], [92.4, 233.8], [92.4, 33.4]]}, {"z": 40.0, "w": [[0.0, 33.4], [0.0, 233.8], [-23.1, 233.8], [-23.1, 33.4], [-46.2, 33.4], [-46.2, 233.8]]}, {"z": 45.0, "w": [[-69.3, 33.4], [-69.3, 233.8], [-92.4, 233.8], [-92.4, 33.4]]}], AREA=[[-103.9, 33.4], [103.9, 33.4], [103.9, 233.8], [-103.9, 233.8]], LOW=25;
+const ROUTES=[{"z":35,"land":[23.1,33.4],"w":[[92.4,33.4],[92.4,233.8],[69.3,233.8],[69.3,33.4],[46.2,33.4],[46.2,233.8],[23.1,233.8],[23.1,33.4]]},{"z":40,"land":[0,33.4],"w":[[-46.2,233.8],[-46.2,33.4],[-23.1,33.4],[-23.1,233.8],[0,233.8],[0,33.4]]},{"z":45,"land":[-69.3,33.4],"w":[[-92.4,33.4],[-92.4,233.8],[-69.3,233.8],[-69.3,33.4]]}],ORDER=[0,2,1],AREA=[[-103.9, 33.4], [103.9, 33.4], [103.9, 233.8], [-103.9, 233.8]], LOW=25;
 
 /* ---------- 3D building blocks ---------- */
 let GL=!!self.THREE; const T3=self.THREE, col=h=>new T3.Color(h).convertSRGBToLinear();
@@ -192,11 +192,12 @@ function snap(o,pos,w,h,fov=24,k=.86){const r=renderer(),s=new T3.Scene(),c=new 
 
 /* ---------- 1. The survey ---------- */
 const H=(x,y)=>3.2*Math.exp(-((x-45)**2+(y-150)**2)/2600)+2.6*Math.exp(-((x+62)**2+(y-95)**2)/1900)-1.8*Math.exp(-((x-20)**2+(y-75)**2)/1500)+.8*Math.sin(x/47+y/83+.5)+.6*Math.sin(y/39-x/97)+.35*Math.sin(x/23+y/31+2);
-const FL=ROUTES.map((r,i)=>{const h=[(1-i)*35,0],w=r.w,n=w.length,p=[[...h,0],[...h,r.z],[...w[0],r.z],...w.map(q=>[...q,LOW]),[...w[n-1],r.z],[...h,r.z],[...h,0]],d=[0];
-  for(let k=1;k<p.length;k++)d.push(d[k-1]+Math.hypot(...p[k].map((v,j)=>v-p[k-1][j]))*(p[k][2]!==p[k-1][2]?2:1));return{p,d,h,n}});
-const LONG=Math.max(...FL.map(f=>f.d[f.d.length-1]));
+const FL=ROUTES.map((r,i)=>{const h=[(1-i)*24,0],e=r.land,w=r.w,n=w.length,p=[[...h,0],[...h,r.z],[...w[0],r.z],...w.map(q=>[...q,LOW]),[...w[n-1],r.z],[...e,r.z],[...e,0]],d=[0];
+  for(let k=1;k<p.length;k++)d.push(d[k-1]+Math.hypot(...p[k].map((v,j)=>v-p[k-1][j]))*(p[k][2]!==p[k-1][2]?2:1));return{p,d,h,e,n,off:0,end:d[d.length-1]}});
+ORDER.reduce((t,i)=>(FL[i].off=t,t+FL[i].d[2]),0); // the next drone starts when the one before has reached its first waypoint
+const LONG=Math.max(...FL.map(f=>f.off+f.end));
 const at=(f,s)=>{let k=1;while(k<f.d.length-1&&f.d[k]<s)k++;const t=cl((s-f.d[k-1])/(f.d[k]-f.d[k-1]));return{k,q:f.p[k].map((v,j)=>mix(f.p[k-1][j],v,t))}};
-const CH=[['Khoanh vùng',3.5,'Khoanh vùng đất cần đo.'],['Chia phần',4,'Phần mềm chia vùng thành các dải, mỗi drone một phần.'],['Gửi nhiệm vụ',5,'Laptop gửi đường bay, rồi đọc lại để chắc chắn đúng.'],['Bay và quét',18,'Mỗi drone đi ở một độ cao riêng, rồi hạ xuống 25 m để quét.'],['Về nhà',6,'Quét xong, từng drone tự bay về và hạ cánh.']];
+const CH=[['Khoanh vùng',3.5,'Khoanh vùng đất cần đo.'],['Chia phần',4,'Phần mềm chia vùng thành các dải, mỗi drone một làn.'],['Gửi nhiệm vụ',5,'Laptop gửi đường bay, rồi đọc lại để chắc chắn đúng.'],['Bay và quét',24,'Từng drone cất cánh. Chiếc trước vào làn của mình thì chiếc sau mới bay. Quét ở độ cao 25 m.'],['Hạ cánh',6,'Quét xong, mỗi drone tự đáp ở điểm riêng trong làn của mình.']];
 const T0=CH.map((c,i)=>CH.slice(0,i).reduce((a,b)=>a+b[1],0)), ALL=T0[4]+CH[4][1], END=ALL-1.5;
 const V=(x,y,z=0)=>new T3.Vector3(x,z,-y);
 let T=calm?24:0,on=!calm,hero=null;
@@ -215,32 +216,32 @@ function initHero(){
   const ribbon=(P,w,c,z,o=1)=>{const v=[],D=[];let d=0;P=P.flatMap((p,i)=>{if(!i)return[p];const q=P[i-1],n=Math.ceil(Math.hypot(p[0]-q[0],p[1]-q[1])/5);return Array.from({length:n},(_,k)=>[mix(q[0],p[0],(k+1)/n),mix(q[1],p[1],(k+1)/n)])});
     for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/l*w/2,uy=(b[1]-a[1])/l*w/2,f=(p,m,e)=>{const X=p[0]-uy*m+ux*e,Y=p[1]+ux*m+uy*e;return[X,z??H(X,Y)+.45,-Y]};v.push(...f(a,1,-1),...f(a,-1,-1),...f(b,1,1),...f(b,1,1),...f(a,-1,-1),...f(b,-1,1))}
     const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));const m=new T3.Mesh(g,new T3.MeshBasicMaterial({color:col(c),side:T3.DoubleSide,transparent:true,opacity:o}));m.n=v.length/3;m.show=t=>g.setDrawRange(0,Math.floor(m.n/6*cl(t))*6);s.add(m);return m};
-  const edge=ribbon([...AREA,AREA[0]],1.5,'#131b22'), plan=FL.map((f,i)=>ribbon(f.p.slice(3,3+f.n),1.1,HEX[i]));
+  const edge=ribbon([...AREA,AREA[0]],1.5,'#131b22'), plan=FL.map((f,i)=>ribbon(f.p.slice(3,3+f.n),1.1,HEX[i])),lane=ROUTES.map((r,i)=>{const x=r.w.map(p=>p[0]),y=r.w.map(p=>p[1]),[a,b,c,d]=[Math.min(...x)-5,Math.max(...x)+5,Math.min(...y)-5,Math.max(...y)+5];return ribbon([[a,c],[b,c],[b,d],[a,d],[a,c]],.8,HEX[i],undefined,.55)});
   // Points in the order the drones scan them
-  const pts=[];FL.forEach(f=>{for(let k=4;k<3+f.n;k+=2){const a=f.p[k-1],b=f.p[k];for(let i=0;i<7000;i++){const u=Math.random(),l=Math.hypot(b[0]-a[0],b[1]-a[1]),o=(Math.random()-.5)*23.1/l,X=mix(a[0],b[0],u)-(b[1]-a[1])*o,Y=mix(a[1],b[1],u)+(b[0]-a[0])*o;pts.push([mix(f.d[k-1],f.d[k],u)+Math.random()*3,X,Y,H(X,Y)])}}});pts.sort((a,b)=>a[0]-b[0]);
+  const pts=[];FL.forEach(f=>{for(let k=4;k<3+f.n;k+=2){const a=f.p[k-1],b=f.p[k];for(let i=0;i<7000;i++){const u=Math.random(),l=Math.hypot(b[0]-a[0],b[1]-a[1]),o=(Math.random()-.5)*23.1/l,X=mix(a[0],b[0],u)-(b[1]-a[1])*o,Y=mix(a[1],b[1],u)+(b[0]-a[0])*o;pts.push([f.off+mix(f.d[k-1],f.d[k],u)+Math.random()*3,X,Y,H(X,Y)])}}});pts.sort((a,b)=>a[0]-b[0]);
   const ramp=['#2b2f86','#1f77b4','#1fa187','#8fcf3c','#f6c630','#e4572e'].map(col),pv=new Float32Array(pts.length*3),pc=new Float32Array(pts.length*3);
   pts.forEach((p,i)=>{pv.set([p[1],p[3]+.7,-p[2]],i*3);const q=cl((p[3]+2)/5.6)*4.999,k=Math.floor(q),c=ramp[k].clone().lerp(ramp[k+1],q-k);pc.set([c.r,c.g,c.b],i*3)});
   const cg=new T3.BufferGeometry();cg.setAttribute('position',new T3.BufferAttribute(pv,3));cg.setAttribute('color',new T3.BufferAttribute(pc,3));
   const cloud=new T3.Points(cg,new T3.PointsMaterial({size:1.25,vertexColors:true}));cloud.frustumCulled=false;s.add(cloud);
   const seen=v=>{let a=0,b=pts.length;while(a<b){const m=a+b>>1;pts[m][0]<v?a=m+1:b=m}return a};
   const lap=makeLaptop();lap.scale.setScalar(8.5);lap.position.copy(V(-92,-4,H(-92,-4)+1));lap.rotation.y=.35;s.add(lap);
-  const dr=FL.map((f,i)=>{const g=makeDrone(HEX[i]);g.scale.setScalar(3.3);s.add(g);
-    const pad=new T3.Mesh(new T3.RingGeometry(11.4,12.4,56),new T3.MeshBasicMaterial({color:col('#131b22')}));pad.rotation.x=-Math.PI/2;pad.position.copy(V(...f.h,H(...f.h)+.5));s.add(pad);
+  const dr=FL.map((f,i)=>{const g=makeDrone(HEX[i]);g.scale.setScalar(2.3);s.add(g);
+    for(const[q,c]of[[f.h,'#131b22'],[f.e,HEX[i]]]){const pad=new T3.Mesh(new T3.RingGeometry(9.6,10.8,56),new T3.MeshBasicMaterial({color:col(c)}));pad.rotation.x=-Math.PI/2;pad.position.copy(V(...q,H(...q)+.6));s.add(pad)} // start, landing point
     const cone=new T3.Mesh(new T3.ConeGeometry(12,1,40,1,true),new T3.MeshBasicMaterial({color:col('#1558d6'),transparent:true,opacity:.13,side:T3.DoubleSide,depthWrite:false}));cone.rotation.y=Math.atan2(f.p[4][1]-f.p[3][1],f.p[4][0]-f.p[3][0]);s.add(cone);
     const drop=new T3.Mesh(cyl(.22,1,8),new T3.MeshBasicMaterial({color:col(HEX[i]),transparent:true,opacity:.6}));s.add(drop);
     const ball=Array.from({length:4},()=>{const b=new T3.Mesh(new T3.SphereGeometry(1.7,16,12),new T3.MeshBasicMaterial({color:col(HEX[i])}));s.add(b);return b});
     return{g,cone,drop,ball,f,z:ROUTES[i].z,tag:label(st,'',HEX[i])}});
   const tl=label(st,'Laptop'),ta=label(st,'Vùng cần đo');
-  const KEY=[[0,[85,235,185],[0,0,-84]],[7.5,[50,250,165],[0,0,-88]],[9,[-20,105,140],[-20,14,-24]],[12,[-10,110,150],[-14,14,-26]],[16.5,[110,165,190],[0,8,-78]],[30,[-90,180,190],[0,8,-80]],[ALL,[50,240,180],[0,0,-84]]];
+  const KEY=[[0,[85,235,185],[0,0,-84]],[7.5,[50,250,165],[0,0,-88]],[9,[-20,105,140],[-20,14,-24]],[12,[-10,110,150],[-14,14,-26]],[16.5,[110,165,190],[0,8,-78]],[35,[-90,180,190],[0,8,-80]],[ALL,[50,240,180],[0,0,-84]]];
   let W=0,Ht=0;const size=()=>{W=st.clientWidth;Ht=st.clientHeight;r.setSize(W,Ht,false);cam.aspect=W/Ht;cam.updateProjectionMatrix();draw(T)};
   const place=(e,v,show,dy=0)=>{e.style.visibility=show?'visible':'hidden';if(!show)return;const q=v.clone().project(cam),w=e.offsetWidth,X=cl((q.x*.5+.5)*W-w/2,6,W-w-6);e.style.transform=`translate(${X}px,${(-q.y*.5+.5)*Ht+dy}px)`};
   function draw(t){
     let k=1;while(k<KEY.length-1&&KEY[k][0]<t)k++;const u=ease(cl((t-KEY[k-1][0])/(KEY[k][0]-KEY[k-1][0]))),A=new T3.Vector3(...KEY[k-1][2]).lerp(new T3.Vector3(...KEY[k][2]),u),C=new T3.Vector3(...KEY[k-1][1]).lerp(new T3.Vector3(...KEY[k][1]),u);
     cam.position.copy(A).add(C.sub(A).multiplyScalar(Math.max(1.02,1.5/cam.aspect)));cam.lookAt(A);cam.updateMatrixWorld();
-    edge.show(calm?1:.2+t/2.2);plan.forEach((p,i)=>p.show((t-T0[1]-i*.8)/1.6));
-    const fs=t<T0[3]?0:(t-T0[3])/(END-T0[3])*LONG;cg.setDrawRange(0,fs>0?seen(fs):0);
-    dr.forEach((d,i)=>{const a=at(d.f,fs),b=at(d.f,fs+6),[X,Y,Z]=a.q,gz=H(X,Y),air=Z>.3,scan=a.k>3&&a.k<3+d.f.n&&fs>0,pos=V(X,Y,gz*(1-cl(Z/20))+Z+8);
-      d.g.position.copy(pos);const m0=at(d.f,Math.max(0,fs-9)).q,m1=at(d.f,fs+9).q;let hx=m1[0]-m0[0],hy=m1[1]-m0[1];if(Math.hypot(hx,hy)<1){const j=[a.k+1,a.k-1].find(j=>j>0&&j<d.f.p.length&&d.f.p[j][2]===d.f.p[j-1][2]);if(j){hx=d.f.p[j][0]-d.f.p[j-1][0];hy=d.f.p[j][1]-d.f.p[j-1][1]}}const go=air&&Math.hypot(b.q[0]-X,b.q[1]-Y)>.5;d.g.rotation.order='YXZ';d.g.rotation.set(go?.12:0,fs>0?Math.atan2(hx,-hy):Math.PI,0);if(fs>0&&t<END||t>T0[3]-1&&t<END)d.g.spin(t);
+    edge.show(calm?1:.2+t/2.2);plan.forEach((p,i)=>p.show((t-T0[1]-i*.8)/1.6));lane.forEach((p,i)=>p.show((t-T0[1]-i*.8-1)/1.2));
+    const F=t<T0[3]?0:(t-T0[3])/(END-T0[3])*LONG;cg.setDrawRange(0,F>0?seen(F):0);
+    dr.forEach((d,i)=>{const fs=Math.max(0,F-d.f.off),a=at(d.f,fs),b=at(d.f,fs+6),[X,Y,Z]=a.q,gz=H(X,Y),air=Z>.3,scan=a.k>3&&a.k<3+d.f.n&&fs>0,pos=V(X,Y,gz*(1-cl(Z/20))+Z+8);
+      d.g.position.copy(pos);const m0=at(d.f,Math.max(0,fs-9)).q,m1=at(d.f,fs+9).q;let hx=m1[0]-m0[0],hy=m1[1]-m0[1];if(Math.hypot(hx,hy)<1){const j=[a.k+1,a.k-1].find(j=>j>0&&j<d.f.p.length&&d.f.p[j][2]===d.f.p[j-1][2]);if(j){hx=d.f.p[j][0]-d.f.p[j-1][0];hy=d.f.p[j][1]-d.f.p[j-1][1]}}const go=air&&Math.hypot(b.q[0]-X,b.q[1]-Y)>.5;d.g.rotation.order='YXZ';d.g.rotation.set(go?.12:0,fs>0?Math.atan2(hx,-hy):Math.PI,0);if(fs>0&&fs<d.f.end)d.g.spin(t);
       d.cone.visible=scan;const hh=pos.y-gz-2;d.cone.scale.set(.22,hh,1.25);d.cone.position.set(X,gz+hh/2,-Y);
       d.drop.visible=air&&!scan;d.drop.scale.y=Math.max(.1,pos.y-gz-5);d.drop.position.set(X,gz+(pos.y-gz-5)/2,-Y);
       place(d.tag,pos,1,-46);const tx=`${W>560?'Drone ':''}${i+1}${air?` · ${Math.round(Z)} m`:''}`;if(d.tag.textContent!==tx)d.tag.textContent=tx;
@@ -315,24 +316,24 @@ function arch(s){
   $('adot').innerHTML=calm?'':F[3].flatMap((k,i)=>{const P=A.e[k],all=walk(P,0)[2],n=Math.max(1,Math.round(all/90));return Array.from({length:n},(_,j)=>{const q=walk(P,(s*70/Math.max(all,45)+j/n+i*.17)%1);return`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="5" fill="${c}" stroke="#fff" stroke-width="2"/>`})}).join('')}
 
 /* ---------- 3. Messages ---------- */
-const SAY=[['Trước khi bay'],[0,'Kiểm tra kết nối','HEARTBEAT'],[1,'Đã kết nối','HEARTBEAT'],[0,'Gửi luật an toàn','PARAM_SET'],[1,'Đọc lại để đối chiếu','PARAM_VALUE'],[0,'Gửi từng điểm của đường bay','MISSION_ITEM_INT'],[1,'Xác nhận, rồi đọc lại từng điểm','MISSION_ACK, MISSION_ITEM_INT'],['Sau khi người vận hành gõ FLY'],[0,'Lệnh khởi động và cất cánh','COMMAND_LONG'],[1,'Đã nhận lệnh','COMMAND_ACK'],['Trong khi bay'],[0,'Báo còn kết nối, mỗi giây 1 lần','HEARTBEAT'],[1,'Báo vị trí, mỗi giây 4 lần','GLOBAL_POSITION_INT']];
+const SAY=[['Trước khi bay'],[0,'Kiểm tra kết nối','HEARTBEAT'],[1,'Đã kết nối','HEARTBEAT'],[0,'Gửi luật an toàn','PARAM_SET'],[1,'Đọc lại để đối chiếu','PARAM_VALUE'],[0,'Gửi vùng được phép bay, đường bay và điểm đáp','MISSION_ITEM_INT'],[1,'Xác nhận, rồi đọc lại từng điểm','MISSION_ACK, MISSION_ITEM_INT'],['Sau khi người vận hành gõ FLY, lần lượt từng drone'],[0,'Lệnh khởi động và cất cánh','COMMAND_LONG'],[1,'Đã nhận lệnh','COMMAND_ACK'],['Trong khi bay'],[0,'Báo còn kết nối, mỗi giây 1 lần','HEARTBEAT'],[1,'Báo vị trí, mỗi giây 4 lần','GLOBAL_POSITION_INT']];
 $('rows').innerHTML=SAY.map(m=>m.length<2?`<h3>${m[0]}</h3>`:`<div class="row ${m[0]?'r':''}"><p>${m[1]}</p><code>${m[2]}</code><div class="wire ${m[0]?'back':''}"><i></i></div></div>`).join('');
 const ROW=[...document.querySelectorAll('.row')];
 function talk(s){const q=s/1.5%ROW.length,k=Math.floor(q),v=ease(cl((q-k)*1.25));ROW.forEach((r,i)=>{r.classList.toggle('on',i===k);const d=r.querySelector('i');d.style.opacity=i===k?1:0;d.style.left=(r.classList.contains('r')?1-v:v)*100+'%'})}
 
 /* ---------- States: the whole team on the ground, then each drone alone ---------- */
-const SMF=[['Bay bình thường','#1558d6','Cả đội đạt kiểm tra, có lệnh FLY, khởi động đủ rồi mới cùng bay. Quét xong thì tự về.',['c1','c2','c3','f1','h1'],['check','wait','arm','fly','home','done']],
-['Một drone lỗi','#c81e2c','Một drone không đạt hoặc không khởi động được thì cả đội ở lại mặt đất.',['s1','s3'],['check','arm','stop']],
-['Lệnh dừng trước khi bay','#c81e2c','Bấm Ctrl+C lúc này thì mọi động cơ tắt, không drone nào cất cánh.',['s1','s2','s3'],['check','wait','arm','stop']],
-['Sự cố khi đang bay','#d9480f','Mất sóng, pin yếu hoặc bay quá xa: drone tự về, không cần laptop.',['f1','h1'],['fly','home','done']],
+const SMF=[['Bay bình thường','#1558d6','Cả đội đạt kiểm tra và có lệnh FLY thì bay lần lượt: chiếc trước vào làn, chiếc sau mới khởi động.',['c1','c2','c3','f1','h1'],['check','wait','arm','fly','home','done']],
+['Một drone lỗi','#c81e2c','Lỗi khi kiểm tra: cả đội ở lại. Lỗi khi khởi động: chiếc đó và các chiếc sau ở lại, chiếc đang bay vẫn làm xong việc.',['s1','s3'],['check','arm','stop']],
+['Lệnh dừng trước khi bay','#c81e2c','Bấm Ctrl+C thì drone còn ở mặt đất tắt động cơ và không cất cánh.',['s1','s2','s3'],['check','wait','arm','stop']],
+['Sự cố khi đang bay','#d9480f','Mất sóng, pin yếu hoặc bay ra khỏi làn: drone tự về điểm đáp, không cần laptop.',['f1','h1'],['fly','home','done']],
 ['Pin sắp cạn','#c81e2c','Drone hạ cánh ngay tại chỗ, kể cả khi đang trên đường về.',['l1','l2','l3'],['fly','home','land','done']]];
 // Boxes [x,y,w,h,title,text]; lines as points; labels [text,x,y,anchor]
-const SMW={W:1180,H:290,b:{check:[15,14,150,70,'Tự kiểm tra','GPS, tay điều khiển'],wait:[265,14,150,70,'Chờ lệnh','cánh quạt đứng yên'],arm:[515,14,150,70,'Khởi động','cánh quạt quay'],fly:[765,14,150,70,'Bay quét','theo đường đã nhận'],home:[1015,14,150,70,'Bay về','ở độ cao riêng'],stop:[15,206,650,70,'Không drone nào bay','tất cả tắt động cơ'],land:[765,206,150,70,'Hạ cánh tại chỗ','không về nhà'],done:[1015,206,150,70,'Đã hạ cánh','cánh quạt dừng']},
+const SMW={W:1180,H:290,b:{check:[15,14,150,70,'Tự kiểm tra','GPS, tay điều khiển'],wait:[265,14,150,70,'Chờ lệnh','cánh quạt đứng yên'],arm:[515,14,150,70,'Khởi động','lần lượt từng chiếc'],fly:[765,14,150,70,'Bay quét','theo đường đã nhận'],home:[1015,14,150,70,'Bay về','điểm đáp riêng'],stop:[15,206,650,70,'Ở lại mặt đất','động cơ tắt'],land:[765,206,150,70,'Hạ cánh tại chỗ','không về nhà'],done:[1015,206,150,70,'Đã hạ cánh','cánh quạt dừng']},
  e:{c1:[[165,49],[265,49]],c2:[[415,49],[515,49]],c3:[[665,49],[765,49]],f1:[[915,49],[1015,49]],s1:[[90,84],[90,206]],s2:[[340,84],[340,206]],s3:[[590,84],[590,206]],l1:[[815,84],[815,206]],l2:[[1040,84],[1040,146],[865,146],[865,206]],h1:[[1115,84],[1115,206]],l3:[[915,241],[1015,241]]},
- t:[['cả đội đạt',215,40],['gõ FLY',465,40],['đủ cả đội',715,40],['xong việc',965,40],['hoặc sự cố',965,69],['một drone lỗi',99,140,'start'],['hoặc lệnh dừng',99,159,'start'],['không gõ FLY',349,140,'start'],['hoặc lệnh dừng',349,159,'start'],['một drone lỗi',599,140,'start'],['hoặc lệnh dừng',599,159,'start'],['pin sắp cạn',806,178,'end'],['pin sắp cạn',952,138],['về tới nơi',1106,178,'end']]};
-const SMT={W:360,H:662,b:{check:[12,8,188,62,...SMW.b.check.slice(4)],wait:[12,124,188,62,...SMW.b.wait.slice(4)],arm:[12,240,188,62,...SMW.b.arm.slice(4)],fly:[12,356,188,62,...SMW.b.fly.slice(4)],home:[12,472,188,62,...SMW.b.home.slice(4)],done:[12,588,188,62,...SMW.b.done.slice(4)],stop:[250,8,98,294,'Không|drone nào|bay','khi một|drone lỗi|hoặc có|lệnh dừng'],land:[240,414,108,62,'Hạ cánh|tại chỗ','']},
+ t:[['cả đội đạt',215,40],['gõ FLY',465,40],['cất cánh',715,40],['xong việc',965,40],['hoặc sự cố',965,69],['một drone lỗi',99,140,'start'],['hoặc lệnh dừng',99,159,'start'],['không gõ FLY',349,140,'start'],['hoặc lệnh dừng',349,159,'start'],['một drone lỗi',599,140,'start'],['hoặc lệnh dừng',599,159,'start'],['pin sắp cạn',806,178,'end'],['pin sắp cạn',952,138],['về tới nơi',1106,178,'end']]};
+const SMT={W:360,H:662,b:{check:[12,8,188,62,...SMW.b.check.slice(4)],wait:[12,124,188,62,...SMW.b.wait.slice(4)],arm:[12,240,188,62,...SMW.b.arm.slice(4)],fly:[12,356,188,62,...SMW.b.fly.slice(4)],home:[12,472,188,62,...SMW.b.home.slice(4)],done:[12,588,188,62,...SMW.b.done.slice(4)],stop:[250,8,98,294,'Ở lại|mặt đất','khi|drone lỗi|hoặc có|lệnh dừng'],land:[240,414,108,62,'Hạ cánh|tại chỗ','']},
  e:{c1:[[106,70],[106,124]],c2:[[106,186],[106,240]],c3:[[106,302],[106,356]],f1:[[106,418],[106,472]],h1:[[106,534],[106,588]],s1:[[200,39],[250,39]],s2:[[200,155],[250,155]],s3:[[200,271],[250,271]],l1:[[200,387],[294,387],[294,414]],l2:[[200,503],[270,503],[270,476]],l3:[[326,476],[326,619],[200,619]]},
- t:[['cả đội đạt',116,102,'start'],['gõ FLY',116,218,'start'],['đủ cả đội',116,334,'start'],['xong, hoặc sự cố',116,450,'start'],['về tới nơi',116,566,'start'],['pin sắp cạn',290,379],['pin sắp cạn',262,522]]};
+ t:[['cả đội đạt',116,102,'start'],['gõ FLY',116,218,'start'],['cất cánh',116,334,'start'],['xong, hoặc sự cố',116,450,'start'],['về tới nơi',116,566,'start'],['pin sắp cạn',290,379],['pin sắp cạn',262,522]]};
 let sk=0,sheld=false,sdrawn='';
 $('sms').innerHTML=SMF.map((f,i)=>`<button id="sm${i}">${f[0]}</button>`).join('');
 SMF.forEach((f,i)=>$('sm'+i).onclick=()=>{sk=i;sheld=true;states(clock.sm)});
@@ -370,18 +371,22 @@ function acc(s){now=s;const v=$('acc'),W=v.clientWidth||700,Q=v.clientHeight||36
   const tx=cl(X(x),L+80,R-80);o+=`<text x="${tx}" y="${Y(y)-w*.36}" text-anchor="middle" font-size="14" font-weight="600" stroke="#fff" stroke-width="5" paint-order="stroke">${Math.round(y)} m · pin <tspan style="fill:${bat<21.6?'#c81e2c':'#0b7f6e'}">${bat.toFixed(1).replace('.',',')} V</tspan></text>`;
   v.innerHTML=o;if($('say').textContent!==msg)$('say').textContent=msg}
 
-/* ---------- 5. Open bugs ---------- */
-function bugs(s){
-  {const v=$('ra'),W=v.clientWidth||460,Q=280,L=40,R=W-16,X=q=>mix(L,R,q),Y=h=>mix(Q-34,34,h/50),t=calm?.5:s%6/6,c=.55,near=cl(1-Math.abs(t-.5)/.12),w=80;v.setAttribute('viewBox',`0 0 ${W} ${Q}`);
-   v.innerHTML=[0,10,20,30,40].map(h=>`<path d="M${L} ${Y(h)}H${R}" stroke="${h?'#e3e3df':'#131b22'}"/><text x="${L-7}" y="${Y(h)+5}" text-anchor="end" font-size="13">${h}</text>`).join('')+`<text x="8" y="18" font-size="13" style="fill:#55606b">độ cao (m)</text>
-   <path d="M${L} ${Y(35)}H${R}" stroke="#1558d6" stroke-width="2" stroke-dasharray="6 5"/><path d="M${X(c)} ${Y(0)}V${Y(40)}" stroke="#d9480f" stroke-width="2" stroke-dasharray="6 5"/>
-   <circle cx="${X(c)}" cy="${Y(35)}" r="${mix(16,34,near)}" fill="#c81e2c" fill-opacity="${mix(.08,.2,near)}" stroke="#c81e2c" stroke-width="1.5"/>
-   <text x="${L+8}" y="${Y(35)+38}" font-size="14" font-weight="600" style="fill:#1558d6">Drone 1, đi ở 35 m</text><text x="${X(c)+12}" y="${Y(16)}" stroke="#fff" stroke-width="5" paint-order="stroke" font-size="14" font-weight="600" style="fill:#d9480f">Drone 2, đang lên 40 m</text>`+craft(X(c+(t-.5)*1.0),Y(35)-9,w)+craft(X(c),Y(cl(35+(t-.5)*70,0,40))-9,w)}
-  {const v=$('rb'),W=v.clientWidth||460,Q=280,L=74,R=W-18,X=q=>mix(L,R,q/9),q=calm?9:s%9*1.25,c=Math.min(q,9);v.setAttribute('viewBox',`0 0 ${W} ${Q}`);
+/* ---------- Lanes: a recorded flight with three drones, seen from above ---------- */
+function laneMap(v,Q,P,s,w){const W=v.clientWidth||460,k=Math.min((W-24)/226,(Q-62)/262),X=p=>[W/2+p[0]*k,Q-30-p[1]*k],E=P[P.length-1][0],t=calm?150:Math.min(s*16%(E+50),E),j=Math.max(1,P.findIndex(r=>r[0]>=t)),[a,b]=[P[j-1],P[j]],u=cl((t-a[0])/(b[0]-a[0]));
+  const txt=(x,y,q,f='#55606b',o='')=>`<text x="${x}" y="${y}" font-size="13" stroke="#fff" stroke-width="4" paint-order="stroke" style="fill:${f}" ${o}>${q}</text>`,mid='text-anchor="middle"',line=(p,c,o)=>`<polyline points="${p.map(q=>X(q).map(n=>n.toFixed(1)).join()).join(' ')}" fill="none" stroke="${c}" stroke-linejoin="round" ${o}/>`;
+  let o=`<polygon points="${AREA.map(p=>X(p).join()).join(' ')}" fill="#f8f7f3" stroke="#131b22" stroke-width="1.4"/>`,top='';
+  ROUTES.forEach((r,i)=>{const c=HEX[i],xs=r.w.map(p=>p[0]),ys=r.w.map(p=>p[1]),[l,y]=X([Math.min(...xs)-5,Math.max(...ys)+5]),[m,z]=X([Math.max(...xs)+5,Math.min(...ys)-5]),at=[0,1,2].map(n=>mix(a[1][i][n],b[1][i][n],u)),air=at[2]>.5,q=X(at),d=X(r.land),gone=P.filter(p=>p[0]<=t&&p[1][i][2]>.5).map(p=>p[1][i]),down=!air&&gone.length>0;
+    o+=`<rect x="${l}" y="${y}" width="${m-l}" height="${z-y}" rx="${5*k}" fill="${c}" fill-opacity=".09" stroke="${c}" stroke-width="1.5" stroke-dasharray="6 4"/>`+line([[0,0],r.w[0]],c,'stroke-width="1.4" stroke-dasharray="2 4"')+line(r.w,c,'stroke-width="1.6" opacity=".3"')+(gone.length?line(air?[...gone,at]:gone,c,'stroke-width="2.6"'):'');
+    top+=`<circle cx="${d[0]}" cy="${d[1]}" r="7" fill="${down?c:'#fff'}" stroke="${c}" stroke-width="2.4"/>`+(air?`<circle cx="${q[0]}" cy="${q[1]}" r="7.5" fill="${c}" stroke="#fff" stroke-width="2.5"/>`:'')+txt((l+m)/2,y-22,`Drone ${i+1}`,c,mid+' font-weight="600"')+txt((l+m)/2,y-7,w.nth[ORDER.indexOf(i)],'#55606b',mid)});
+  const h=X([0,0]),g=X([ROUTES[2].land[0],28.4]);v.setAttribute('viewBox',`0 0 ${W} ${Q}`);
+  v.innerHTML=o+top+`<rect x="${h[0]-6}" y="${h[1]-6}" width="12" height="12" fill="#131b22"/>`+txt(h[0]+12,h[1]+5,w.launch,'#131b22')+txt(g[0],g[1]+17,w.land,'#55606b',mid)+txt(10,Q-10,w.time.replace('#',Math.round(t)))}
+const LOG=[[0,[[-3.0,0.0,0.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[4,[[-3.0,0.0,0.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[8,[[-3.0,0.0,3.6],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[12,[[-3.0,0.0,13.6],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[16,[[-3.0,0.0,23.6],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[20,[[-3.0,0.0,33.4],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[24,[[-1.7,0.5,35.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[28,[[13.7,5.9,35.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[32,[[32.4,12.4,35.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[36,[[51.1,19.0,35.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[40,[[70.0,25.6,35.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[44,[[88.5,32.0,35.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[48,[[92.7,33.5,32.0],[0.0,0.0,0.0],[3.0,0.0,0.0]]],[52,[[92.4,33.5,26.1],[0.0,0.0,0.0],[3.0,0.0,1.4]]],[56,[[92.4,42.9,25.0],[0.0,0.0,0.0],[3.0,0.0,11.0]]],[60,[[92.4,62.6,25.0],[0.0,0.0,0.0],[3.0,0.0,21.0]]],[64,[[92.4,82.5,25.0],[0.0,0.0,0.0],[3.0,0.0,31.0]]],[68,[[92.4,102.5,25.0],[0.0,0.0,0.0],[3.0,0.0,41.0]]],[72,[[92.4,122.5,25.0],[0.0,0.0,0.0],[2.8,0.0,45.0]]],[76,[[92.4,142.5,25.0],[0.0,0.0,0.0],[-8.6,4.0,45.0]]],[80,[[92.4,162.5,25.0],[0.0,0.0,0.0],[-26.9,10.4,45.0]]],[84,[[92.4,182.5,25.0],[0.0,0.0,0.0],[-45.6,17.0,45.0]]],[88,[[92.4,202.5,25.0],[0.0,0.0,0.0],[-64.5,23.6,45.0]]],[92,[[92.4,222.5,25.0],[0.0,0.0,0.0],[-83.3,30.2,45.0]]],[96,[[85.9,234.2,25.0],[0.0,0.0,0.0],[-92.8,33.6,43.8]]],[100,[[69.7,231.5,25.0],[0.0,0.0,0.0],[-92.5,33.4,37.8]]],[104,[[69.1,213.1,25.0],[0.0,0.0,7.4],[-92.4,33.4,31.8]]],[108,[[69.3,193.1,25.0],[0.0,0.0,17.4],[-92.4,33.4,25.9]]],[112,[[69.3,173.1,25.0],[0.0,0.0,27.4],[-92.4,43.6,25.0]]],[116,[[69.3,153.1,25.0],[0.0,0.0,37.4],[-92.4,63.4,25.0]]],[120,[[69.3,133.1,25.0],[-0.1,0.6,40.0],[-92.4,83.3,25.0]]],[124,[[69.3,113.1,25.0],[-2.9,14.4,40.0],[-92.4,103.3,25.0]]],[128,[[69.3,93.1,25.0],[-6.7,33.6,40.0],[-92.4,123.3,25.0]]],[132,[[69.3,73.1,25.0],[-10.5,53.1,40.0],[-92.4,143.3,25.0]]],[136,[[69.3,53.1,25.0],[-14.4,72.7,40.0],[-92.4,163.3,25.0]]],[140,[[68.3,34.9,25.0],[-18.3,92.3,40.0],[-92.4,183.3,25.0]]],[144,[[51.8,33.2,25.0],[-22.1,111.9,40.0],[-92.4,203.3,25.0]]],[148,[[45.9,45.7,25.0],[-26.0,131.6,40.0],[-92.4,223.3,25.0]]],[152,[[46.1,65.7,25.0],[-29.9,151.2,40.0],[-85.2,234.2,25.0]]],[156,[[46.2,85.7,25.0],[-33.8,170.8,40.0],[-69.5,231.0,25.0]]],[160,[[46.2,105.7,25.0],[-37.6,190.4,40.0],[-69.1,212.3,25.0]]],[164,[[46.2,125.7,25.0],[-41.5,210.1,40.0],[-69.2,192.2,25.0]]],[168,[[46.2,145.7,25.0],[-45.3,229.3,40.0],[-69.3,172.2,25.0]]],[172,[[46.2,165.7,25.0],[-46.3,234.1,37.2],[-69.3,152.3,25.0]]],[176,[[46.2,185.6,25.0],[-46.2,233.8,31.2],[-69.3,132.3,25.0]]],[180,[[46.2,205.7,25.0],[-46.2,233.7,25.4],[-69.3,112.3,25.0]]],[184,[[46.2,225.6,25.0],[-46.2,221.6,25.0],[-69.3,92.3,25.0]]],[188,[[36.7,234.1,25.0],[-46.2,201.7,25.0],[-69.3,72.3,25.0]]],[192,[[22.9,229.3,25.0],[-46.2,181.8,25.0],[-69.3,52.3,25.0]]],[196,[[23.0,209.9,25.0],[-46.2,161.8,25.0],[-69.3,34.4,25.0]]],[200,[[23.1,189.9,25.0],[-46.2,141.8,25.0],[-69.3,33.1,25.7]]],[204,[[23.1,169.9,25.0],[-46.2,121.8,25.0],[-69.3,33.1,34.5]]],[208,[[23.1,149.9,25.0],[-46.2,101.8,25.0],[-69.3,33.1,43.8]]],[212,[[23.1,129.9,25.0],[-46.2,81.8,25.0],[-69.3,33.4,45.0]]],[216,[[23.1,109.9,25.0],[-46.2,61.8,25.0],[-69.3,33.4,45.0]]],[220,[[23.1,89.9,25.0],[-46.2,41.8,25.0],[-69.3,33.4,40.9]]],[224,[[23.1,70.0,25.0],[-37.0,33.0,25.0],[-69.3,33.4,34.9]]],[228,[[23.1,50.0,25.0],[-23.0,37.6,25.0],[-69.3,33.4,28.9]]],[232,[[23.1,33.6,25.0],[-23.0,57.0,25.0],[-69.3,33.4,22.9]]],[236,[[23.1,33.1,26.3],[-23.1,77.0,25.0],[-69.3,33.4,16.9]]],[240,[[23.1,33.1,34.5],[-23.1,96.9,25.0],[-69.3,33.4,10.9]]],[244,[[23.1,33.4,35.0],[-23.1,116.9,25.0],[-69.3,33.4,8.7]]],[248,[[23.1,33.4,35.0],[-23.1,136.9,25.0],[-69.3,33.4,6.7]]],[252,[[23.1,33.4,30.2],[-23.1,156.9,25.0],[-69.3,33.4,4.7]]],[256,[[23.1,33.4,24.2],[-23.1,176.9,25.0],[-69.3,33.4,2.7]]],[260,[[23.1,33.4,18.2],[-23.1,196.9,25.0],[-69.3,33.4,0.7]]],[264,[[23.1,33.4,12.2],[-23.1,216.9,25.0],[-69.3,33.4,0.0]]],[268,[[23.1,33.4,9.2],[-20.8,233.4,25.0],[-69.3,33.4,0.0]]],[272,[[23.1,33.4,7.2],[-3.3,233.6,25.0],[-69.3,33.4,0.0]]],[276,[[23.1,33.4,5.2],[0.3,218.6,25.0],[-69.3,33.4,0.0]]],[280,[[23.1,33.4,3.2],[0.0,198.6,25.0],[-69.3,33.4,0.0]]],[284,[[23.1,33.4,1.2],[0.0,178.7,25.0],[-69.3,33.4,0.0]]],[288,[[23.1,33.4,0.0],[0.0,158.7,25.0],[-69.3,33.4,0.0]]],[292,[[23.1,33.4,0.0],[0.0,138.7,25.0],[-69.3,33.4,0.0]]],[296,[[23.1,33.4,0.0],[0.0,118.7,25.0],[-69.3,33.4,0.0]]],[300,[[23.1,33.4,0.0],[0.0,98.7,25.0],[-69.3,33.4,0.0]]],[304,[[23.1,33.4,0.0],[0.0,78.7,25.0],[-69.3,33.4,0.0]]],[308,[[23.1,33.4,0.0],[0.0,58.7,25.0],[-69.3,33.4,0.0]]],[312,[[23.1,33.4,0.0],[0.0,38.9,25.0],[-69.3,33.4,0.0]]],[316,[[23.1,33.4,0.0],[0.0,33.1,25.0],[-69.3,33.4,0.0]]],[320,[[23.1,33.4,0.0],[0.0,33.1,31.4],[-69.3,33.4,0.0]]],[324,[[23.1,33.4,0.0],[0.0,33.1,39.7],[-69.3,33.4,0.0]]],[328,[[23.1,33.4,0.0],[0.0,33.4,40.0],[-69.3,33.4,0.0]]],[332,[[23.1,33.4,0.0],[0.0,33.4,40.0],[-69.3,33.4,0.0]]],[336,[[23.1,33.4,0.0],[0.0,33.4,34.8],[-69.3,33.4,0.0]]],[340,[[23.1,33.4,0.0],[0.0,33.4,28.8],[-69.3,33.4,0.0]]],[344,[[23.1,33.4,0.0],[0.0,33.4,22.8],[-69.3,33.4,0.0]]],[348,[[23.1,33.4,0.0],[0.0,33.4,16.8],[-69.3,33.4,0.0]]],[352,[[23.1,33.4,0.0],[0.0,33.4,10.9],[-69.3,33.4,0.0]]],[356,[[23.1,33.4,0.0],[0.0,33.4,8.7],[-69.3,33.4,0.0]]],[360,[[23.1,33.4,0.0],[0.0,33.4,6.7],[-69.3,33.4,0.0]]],[364,[[23.1,33.4,0.0],[0.0,33.4,4.7],[-69.3,33.4,0.0]]],[368,[[23.1,33.4,0.0],[0.0,33.4,2.7],[-69.3,33.4,0.0]]],[372,[[23.1,33.4,0.0],[0.0,33.4,0.7],[-69.3,33.4,0.0]]],[376,[[23.1,33.4,0.0],[0.0,33.4,0.0],[-69.3,33.4,0.0]]],[380,[[23.1,33.4,0.0],[0.0,33.4,0.0],[-69.3,33.4,0.0]]]];
+function bugs(s){laneMap($('ra'),380,LOG,s,{nth:['bay thứ 1','bay thứ 2','bay thứ 3'],launch:'nơi cất cánh',land:'điểm đáp',time:'giây thứ #'});
+  {const v=$('rb'),W=v.clientWidth||460,Q=380,L=74,R=W-18,X=q=>mix(L,R,q/9),q=calm?9:s%9*1.25,c=Math.min(q,9);v.setAttribute('viewBox',`0 0 ${W} ${Q}`);
    const bar=(y,a,b,f)=>{const e=Math.min(b,c);return e<=a?'':`<rect x="${X(a)}" y="${y}" width="${Math.max(0,X(e)-X(a)-1.5)}" height="38" rx="3" fill="${f}"/>`};
    const nm=(y,a,b,f,t,k='#fff')=>c>mix(a,b,.8)?`<text x="${(X(a)+X(b))/2}" y="${y+24}" text-anchor="middle" font-size="13" font-weight="600" stroke="${f}" stroke-width="6" paint-order="stroke" style="fill:${k}">${t}</text>`:'';
-   v.innerHTML=[0,1,2,3,4,5,6,7,8].map(a=>`<path d="M${X(a)} 52V232" stroke="#e3e3df"/><text x="${X(a)}" y="252" text-anchor="middle" font-size="13">${a}</text>`).join('')+`<text x="${R}" y="271" text-anchor="end" font-size="13" style="fill:#55606b">giây (ví dụ)</text>
-   <text x="10" y="102" font-size="14" font-weight="600">Drone 1</text><text x="10" y="172" font-size="14" font-weight="600">Drone 2</text>`+bar(78,0,3,'#dcdcd7')+bar(78,3,5.4,'#1558d6')+bar(78,5.4,9,'#0b7f6e')+bar(148,0,3,'#dcdcd7')+bar(148,3,5.4,'#55606b')+bar(148,5.4,9,'#0b7f6e')+(c>=5?`<path d="M${X(5)} 44V232" stroke="#c81e2c" stroke-width="2"/><text x="${X(5)}" y="34" text-anchor="middle" font-size="14" font-weight="700" style="fill:#c81e2c">Ctrl+C</text>`:'')+`<path d="M${X(c)} 52V232" stroke="#131b22"/>`+nm(78,0,3,'#dcdcd7','kiểm tra','#131b22')+nm(78,3,5.4,'#1558d6','cánh quay')+nm(78,5.4,9,'#0b7f6e','đã tắt')+nm(148,0,3,'#dcdcd7','kiểm tra','#131b22')+nm(148,3,5.4,'#55606b','khởi động')+nm(148,5.4,9,'#0b7f6e','đã tắt')}
+   v.innerHTML=[0,1,2,3,4,5,6,7,8].map(a=>`<path d="M${X(a)} 52V332" stroke="#e3e3df"/><text x="${X(a)}" y="352" text-anchor="middle" font-size="13">${a}</text>`).join('')+`<text x="${R}" y="371" text-anchor="end" font-size="13" style="fill:#55606b">giây (ví dụ)</text>
+   <text x="10" y="132" font-size="14" font-weight="600">Drone 1</text><text x="10" y="242" font-size="14" font-weight="600">Drone 2</text>`+bar(108,0,3,'#dcdcd7')+bar(108,3,5.4,'#1558d6')+bar(108,5.4,9,'#0b7f6e')+bar(218,0,3,'#dcdcd7')+bar(218,3,5.4,'#c9cac5')+bar(218,5.4,9,'#0b7f6e')+(c>=5?`<path d="M${X(5)} 44V332" stroke="#c81e2c" stroke-width="2"/><text x="${X(5)}" y="34" text-anchor="middle" font-size="14" font-weight="700" style="fill:#c81e2c">Ctrl+C</text>`:'')+`<path d="M${X(c)} 52V332" stroke="#131b22"/>`+nm(108,0,3,'#dcdcd7','kiểm tra','#131b22')+nm(108,3,5.4,'#1558d6','cánh quay')+nm(108,5.4,9,'#0b7f6e','đã tắt')+nm(218,0,3,'#dcdcd7','kiểm tra','#131b22')+nm(218,3,5.4,'#c9cac5','chờ','#131b22')+nm(218,5.4,9,'#0b7f6e','không bay')}
 }
 
 /* ---------- Start; one clock for what is on screen ---------- */
