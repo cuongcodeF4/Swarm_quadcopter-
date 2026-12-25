@@ -24,7 +24,7 @@ flowchart TD
 - With the example file the altitudes are 35, 40, 45 m and so on. The 120 m limit allows 17 drones,
   but its area has only 9 lines, so 9 drones at most.
 - Flight time includes the way out and back, climbs, descents and 4 seconds per waypoint. In the simulator the real time
-  was between 60 % and 100 % of the estimate.
+  was between 60 % and 100 % of the estimate. A very short flight, with a single line, took about 20 seconds longer.
 
 ## What is written to the drone
 

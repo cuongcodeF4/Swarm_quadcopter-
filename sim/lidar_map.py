@@ -74,6 +74,8 @@ def compare(points, area):
 
     low, high = np.floor(corners.min(axis=0)), np.ceil(corners.max(axis=0))
     boxed = points[np.all((points[:, :2] >= low) & (points[:, :2] < high), axis=1)]
+    if not len(boxed):
+        sys.exit("error: no point lies in the survey area; record until the drone has landed")
     error = boxed[:, 2] - terrain.height(boxed[:, 0], boxed[:, 1])
 
     shape = tuple((high - low).astype(int))
@@ -158,6 +160,8 @@ def main():
     track = poses[:, 0], poses[:, 1:4], poses[:, 4:]
     mount = read_mount()
     placed = [place(xyz, t, track, mount) for t, xyz in scans if track[0][0] <= t <= track[0][-1]]
+    if not any(len(points) for points in placed):
+        sys.exit("error: no LiDAR points were recorded")
     points = np.vstack(placed)
     write_ply(args.output, points)
     result = compare(points, [frame.to_xy(*corner) for corner in survey["area"]])

@@ -7,6 +7,9 @@ from dataclasses import dataclass, fields
 from .geometry import LocalFrame, is_convex
 
 
+KINDS = {str: ("text", (str,)), int: ("a whole number", (int,)), float: ("a number", (int, float))}
+
+
 class ConfigError(ValueError):
     pass
 
@@ -44,6 +47,8 @@ def load_survey(path):
         raise ConfigError(f"{path}: speed_mps must be at most 20")
     if not 1 <= survey.line_spacing_m <= 200:
         raise ConfigError(f"{path}: line_spacing_m must be 1 to 200")
+    if not isinstance(survey.area, list) or not all(map(_is_point, [*survey.area, survey.launch])):
+        raise ConfigError(f"{path}: launch and each corner of area must be [latitude, longitude]")
     if len(survey.area) < 3:
         raise ConfigError(f"{path}: area needs at least 3 corners")
     for lat, lon in [*survey.area, survey.launch]:
@@ -51,17 +56,25 @@ def load_survey(path):
             raise ConfigError(f"{path}: [{lat}, {lon}] is not [latitude, longitude]")
     frame = LocalFrame(*survey.launch)
     if not is_convex([frame.to_xy(*corner) for corner in survey.area]):
-        raise ConfigError(f"{path}: area must be convex, with corners in order around the edge")
+        raise ConfigError(
+            f"{path}: area must be convex, with corners in order around the edge; "
+            "do not repeat a corner or put three in a straight line"
+        )
     return survey
 
 
 def load_fleet(path):
     data = _read(path)
-    drones = [_build(Drone, entry, path) for entry in data.get("drones", [])]
-    if not drones:
+    if unknown := data.keys() - {"drones"}:
+        raise ConfigError(f"{path}: unknown setting {', '.join(sorted(unknown))}")
+    entries = data.get("drones")
+    if not entries or not isinstance(entries, list) or not all(isinstance(e, dict) for e in entries):
         raise ConfigError(f"{path}: no [[drones]] listed")
+    drones = [_build(Drone, entry, path) for entry in entries]
     if len({d.id for d in drones}) != len(drones):
         raise ConfigError(f"{path}: two drones have the same id")
+    if len({d.connection for d in drones}) != len(drones):
+        raise ConfigError(f"{path}: two drones have the same connection")
     for drone in drones:
         if not 1 <= drone.id <= 254:  # 255 is the ground station
             raise ConfigError(f"{path}: drone id must be 1 to 254, got {drone.id}")
@@ -74,7 +87,7 @@ def _read(path):
     with open(path, "rb") as file:
         try:
             return tomllib.load(file)
-        except tomllib.TOMLDecodeError as error:
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
             raise ConfigError(f"{path}: {error}") from error
 
 
@@ -84,4 +97,13 @@ def _build(cls, data, path):
         raise ConfigError(f"{path}: missing {', '.join(sorted(missing))}")
     if unknown := data.keys() - expected:
         raise ConfigError(f"{path}: unknown setting {', '.join(sorted(unknown))}")
+    for field in fields(cls):
+        if field.type in KINDS:
+            text, types = KINDS[field.type]
+            if type(data[field.name]) not in types:  # not isinstance: true would count as 1
+                raise ConfigError(f"{path}: {field.name} must be {text}")
     return cls(**data)
+
+
+def _is_point(value):
+    return isinstance(value, list) and len(value) == 2 and all(type(v) in (int, float) for v in value)

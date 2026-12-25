@@ -53,6 +53,26 @@ def test_what_the_drone_refuses_is_reported(sitl):
             vehicle.upload([Item(mav.MAV_CMD_NAV_WAYPOINT, *LAUNCH), impossible])
 
 
+@pytest.mark.parametrize("message", ["mission_count_send", "mission_request_list_send"])
+def test_a_request_that_the_radio_loses_is_sent_again(sitl, monkeypatch, message):
+    (route,) = plan(SURVEY, 1)
+    items = mission_items(route, SURVEY.launch)
+    with Vehicle(sitl()) as vehicle:
+        vehicle.position()
+        send = getattr(vehicle._link.mav, message)
+        sent = []
+
+        def lose_the_first(*fields):
+            sent.append(fields)
+            if len(sent) > 1:
+                send(*fields)
+
+        monkeypatch.setattr(vehicle._link.mav, message, lose_the_first)
+        vehicle.upload(items)
+        vehicle.verify(items)
+    assert len(sent) == 2
+
+
 def test_an_armed_drone_gets_no_new_mission(sitl):
     (route,) = plan(SURVEY, 1)
     with Vehicle(sitl()) as vehicle:

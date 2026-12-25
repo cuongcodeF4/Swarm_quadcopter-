@@ -196,7 +196,7 @@ def test_ctrl_c_before_take_off_leaves_every_drone_disarmed(sitl, tmp_path, monk
             time.sleep(0.2)  # the main thread notices it while this step still runs
 
     monkeypatch.setattr(Vehicle, step, step_then_ctrl_c)
-    monkeypatch.setattr(Vehicle, "begin", lambda self: pytest.fail("took off"))
+    monkeypatch.setattr(Vehicle, "begin", lambda *_: pytest.fail("took off"))
     monkeypatch.setattr("builtins.input", lambda prompt: "FLY")
     assert main(["fly", *write_config(tmp_path, drones)]) == 1
     for drone in drones:
@@ -215,9 +215,9 @@ def test_a_waiting_drone_that_loses_its_connection_stays_on_the_ground(sitl, tmp
         vehicles[self.drone.id] = self
         get_ready(self, timeout_s)
 
-    def begin_and_lose_the_second(self):
+    def begin_and_lose_the_second(self, *args):
         assert self.drone.id == first
-        begin(self)
+        begin(self, *args)
         vehicles[second]._link.port.shutdown(socket.SHUT_RDWR)
 
     monkeypatch.setattr(Vehicle, "get_ready", remember)

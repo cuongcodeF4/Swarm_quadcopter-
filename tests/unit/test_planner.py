@@ -211,3 +211,10 @@ def test_a_drone_that_stands_too_far_from_the_launch_point_is_refused():
     starts[second] = FRAME.to_latlon(*max(first_lane, key=lambda p: abs(p[0])))
     with pytest.raises(PlanError, match=f"drone {second + 1} .* drone {2 - second}"):
         check_starts(routes, starts)
+
+
+def test_an_area_that_nobody_can_fly_is_refused_at_once():
+    # A digit is missing in one corner: the area reaches 2000 km further south.
+    typo = [(0, 0), (200, 0), (200, 100), (0, -2_000_000)]
+    with pytest.raises(PlanError, match="check the corners"):
+        plan(survey(typo), 3)

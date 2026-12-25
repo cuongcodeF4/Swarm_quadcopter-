@@ -33,6 +33,8 @@ flight as a test flight, and read the [known risks](mission-and-safety.md#known-
    .venv/bin/swarm-survey upload my-field.toml config/fleet.toml
    ```
 
+   After this, the drone refuses to arm until a ground station is connected again. `fly` takes care of that.
+
 6. Clear the area, then start:
 
    ```bash
@@ -59,7 +61,7 @@ up to a minute to end.
 | Message | Cause | Action |
 |---|---|---|
 | `no heartbeat on ...` | Drone off, wrong address, or wrong `id` | Check power, `connection`, `baud` and `MAV_SYSID` |
-| `cannot open ...` | Port missing or in use | Check the cable, close other programs |
+| `cannot open ...` | Port missing or in use, or malformed address | Check the cable and `connection`, close other programs |
 | `parameter ... not found` | ArduPilot older than 4.7 | Update the firmware |
 | `BATT_MONITOR is 0` | Battery monitor not set up | Set it up on the flight controller |
 | `battery has ... V, but battery_low_volt is ...` | Voltages in the fleet file are per cell, or for another battery | Correct the fleet file |
@@ -67,7 +69,7 @@ up to a minute to end.
 | `no GPS position` | No satellites yet | Wait under open sky and try again |
 | `not ready to arm`, followed by reasons | Pre-arm checks failed | Solve the listed reasons. Do not switch the checks off |
 | `mission item ... differs from the plan` | Upload went wrong | Run `upload` again. Do not fly if it repeats |
-| `needs ... minutes, limit is ...` | Area too large | Use a smaller area |
+| `needs ... minutes, limit is ...`, `needs at least ... minutes` | Area too large, or a wrong corner | Check the corners, use a smaller area |
 | `would fly ... m apart` | Lines of two drones too close together | Use a larger `line_spacing_m` or fewer drones |
 | `on its way out` | A drone would pass another lane too closely | Move the drone or `launch`, or use fewer drones |
 | `not started` | The drone before it did not reach its lane, or Ctrl+C | Find the reason with the first drone |

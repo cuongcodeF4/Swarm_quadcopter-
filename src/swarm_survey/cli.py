@@ -172,7 +172,7 @@ def _take_off(vehicle, stop):
     if stop.is_set():
         vehicle.disarm()
         return False
-    vehicle.begin()
+    vehicle.begin(stop.is_set)
     return True
 
 

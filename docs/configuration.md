@@ -18,7 +18,8 @@ Example: [survey.example.toml](../config/survey.example.toml). Copy it for each 
 | `max_altitude_m` | m | Altitude fence. Also check the legal limit where you fly | At least 5 m above the highest transit altitude |
 | `max_flight_min` | min | Longest estimated flight per drone | Set it well below what the battery allows |
 
-The lines are usually a little closer together than `line_spacing_m`, so that they fit the area evenly.
+The lines are usually a little closer together than `line_spacing_m`, so that they fit the area evenly. Where an
+edge is slanted, they can end outside the area, by at most half of `line_spacing_m`. Leave that much room.
 
 ## Fleet file
 
@@ -33,6 +34,6 @@ Example: [fleet.toml](../config/fleet.toml). Add one `[[drones]]` block per dron
 | `battery_critical_volt` | The drone lands below this voltage | More than 0 |
 
 Blocks go to the drones in order of `id`: the lowest gets the first block and the lowest transit altitude.
-The program does not check that the connections are different.
+Two drones with the same `connection` are refused.
 
 The example voltages are for a 6S LiPo (3.6 V and 3.5 V per cell). Change them for any other battery.

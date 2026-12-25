@@ -53,6 +53,13 @@ def plan(survey, drone_count):
     """Return one Route per drone."""
     frame = LocalFrame(*survey.launch)
     corners = [frame.to_xy(*c) for c in survey.area]
+    # Refuse before the search below, which would take hours for an area with a wrong corner.
+    shortest = _area(corners) / survey.line_spacing_m / survey.speed_mps
+    if shortest > drone_count * survey.max_flight_min * 60:
+        raise PlanError(
+            f"the area needs at least {shortest / 60:.0f} minutes of flight, too much for {drone_count} drones "
+            f"with {survey.max_flight_min:g} each; use more drones or a smaller area, and check the corners"
+        )
     transits = [survey.altitude_m + TRANSIT_CLEARANCE_M + i * TRANSIT_STEP_M for i in range(drone_count)]
     directions = [_survey_lines(corners, survey.line_spacing_m, angle) for angle in _edge_angles(corners)]
     enough = [lines for lines in directions if len(lines) >= drone_count]
@@ -102,6 +109,10 @@ def check_starts(routes, starts):
         for j, other in enumerate(routes):
             if other.start_s < route.start_s:
                 _check_way_out(i, frame.to_xy(*start), paths[i], j, paths[j])
+
+
+def _area(corners):
+    return abs(sum(ax * by - bx * ay for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]))) / 2
 
 
 def _edge_angles(corners):

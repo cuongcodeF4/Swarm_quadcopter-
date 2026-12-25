@@ -1,9 +1,11 @@
 """The parts of the Gazebo simulation that turn LiDAR measurements into a checked map."""
 
 import math
+import pathlib
 
 import lidar_map
 import numpy as np
+import pytest
 import terrain
 
 
@@ -36,11 +38,11 @@ def test_points_are_placed_with_the_pose_at_the_moment_of_the_scan():
     half = math.sqrt(0.5)
     quaternions = np.array([[1.0, 0.0, 0.0, 0.0], [half, 0.0, 0.0, half]])  # w x y z
 
-    # At 0.5 s: 5 m east, heading 45 degrees. A point 2 m ahead of the drone.
-    placed = lidar_map.place(
-        np.array([[2.0, 0.0, 0.0]]), 0.5, (times, positions, quaternions), (np.zeros(3), np.eye(3))
-    )
-    np.testing.assert_allclose(placed, [[5 + math.sqrt(2), math.sqrt(2), 20.0]], atol=1e-9)
+    # At 0.5 s: 5 m east, heading 45 degrees. A point 1.5 m ahead of the LiDAR, which is
+    # mounted 0.5 m ahead of the drone's centre and 0.1 m below it.
+    mount = np.array([0.5, 0.0, -0.1]), np.eye(3)
+    placed = lidar_map.place(np.array([[1.5, 0.0, 0.0]]), 0.5, (times, positions, quaternions), mount)
+    np.testing.assert_allclose(placed, [[5 + math.sqrt(2), math.sqrt(2), 19.9]], atol=1e-9)
 
 
 def test_quaternion_sign_does_not_matter():
@@ -69,6 +71,19 @@ def test_report_measures_height_error_and_coverage():
     assert math.isclose(result["mean_m"], 0.1, abs_tol=1e-9)
     assert math.isclose(result["rms_m"], 0.1, abs_tol=1e-9)
     assert math.isclose(result["coverage"], 0.5)
+
+
+@pytest.mark.parametrize(
+    "scans, message",
+    [([], "no LiDAR points"), ([(0.5, np.array([[500.0, 0.0, 0.0]]))], "no point lies in the survey area")],
+)
+def test_a_recording_without_a_map_is_explained(monkeypatch, tmp_path, scans, message):
+    poses = np.array([[0.0, 0, 0, 20, 1, 0, 0, 0], [1.0, 0, 0, 20, 1, 0, 0, 0]])  # time, x y z, w x y z
+    survey = pathlib.Path(lidar_map.__file__).parent / "survey.toml"
+    monkeypatch.setattr(lidar_map, "record", lambda: (scans, poses))
+    monkeypatch.setattr("sys.argv", ["lidar_map.py", str(survey), str(tmp_path / "map.ply")])
+    with pytest.raises(SystemExit, match=message):
+        lidar_map.main()
 
 
 def test_ply_file_holds_every_point(tmp_path):

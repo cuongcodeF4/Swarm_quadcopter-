@@ -36,11 +36,47 @@ def test_shipped_examples_load():
         ("    [21.0058, 105.8420],\n", "    [21.0045, 105.8405],\n", "convex"),
         ("    [21.0058, 105.8420],\n    [21.0058, 105.8400],\n", "", "corners"),
         ("launch = [21.0037, 105.8410]", "launch = [105.8410, 21.0037]", "latitude"),
+        ("launch = [21.0037, 105.8410]", "launch = 21.0037", "latitude, longitude"),
+        ("launch = [21.0037, 105.8410]", "launch = [21.0037]", "latitude, longitude"),
+        ("    [21.0040, 105.8400],\n", "    [21.0040, \"105.8400\"],\n", "latitude, longitude"),
+        ("speed_mps = 5.0", 'speed_mps = "5"', "speed_mps must be a number"),
+        ("speed_mps = 5.0", "speed_mps = true", "speed_mps must be a number"),
+        ("    [21.0058, 105.8400],\n", "    [21.0058, 105.8400],\n    [21.0040, 105.8400],\n", "repeat a corner"),
     ],
 )
 def test_bad_survey_is_refused(tmp_path, old, new, message):
     with pytest.raises(ConfigError, match=message):
         load_survey(edited(tmp_path, "survey.example.toml", old, new))
+
+
+@pytest.mark.parametrize(
+    "old, new, message",
+    [
+        ("id = 1 ", 'id = "1" ', "id must be a whole number"),
+        ("id = 1 ", "id = 1.5 ", "id must be a whole number"),
+        ("battery_low_volt = 21.6", 'battery_low_volt = "21.6"', "battery_low_volt must be a number"),
+        ("[[drones]]\nid", "[drones]\nid", "no \\[\\[drones\\]\\] listed"),
+        ("[[drones]]\nid", "speed = 5\n[[drones]]\nid", "unknown setting speed"),
+    ],
+)
+def test_wrong_kinds_of_values_in_the_fleet_are_refused(tmp_path, old, new, message):
+    with pytest.raises(ConfigError, match=message):
+        load_fleet(edited(tmp_path, "fleet.toml", old, new))
+
+
+def test_two_drones_on_one_connection_are_refused(tmp_path):
+    text = (CONFIG / "fleet.toml").read_text()
+    path = tmp_path / "fleet.toml"
+    path.write_text(text + text.replace("id = 1 ", "id = 2 "))
+    with pytest.raises(ConfigError, match="same connection"):
+        load_fleet(path)
+
+
+def test_a_file_in_another_encoding_is_refused(tmp_path):
+    path = tmp_path / "survey.toml"
+    path.write_bytes('name = "đo"'.encode("cp1258"))
+    with pytest.raises(ConfigError, match="survey.toml"):
+        load_survey(path)
 
 
 def test_bad_fleet_is_refused(tmp_path):

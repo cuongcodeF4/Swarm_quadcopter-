@@ -68,7 +68,7 @@ class Vehicle:
                 drone.connection, baud=drone.baud,
                 source_system=GROUND_STATION_ID, source_component=mav.MAV_COMP_ID_MISSIONPLANNER,
             )
-        except OSError as error:
+        except (OSError, ValueError) as error:  # ValueError: malformed address
             raise VehicleError(f"drone {drone.id}: cannot open {drone.connection}: {error}") from error
         self._link.handle_eof = _closed  # pymavlink would print a line and try again, forever
         try:
@@ -147,12 +147,16 @@ class Vehicle:
 
     def upload(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
         """Write the mission, or with another kind the rally points."""
-        self._send.mission_count_send(*self._target, len(items), kind)
+        replies = ("MISSION_REQUEST", "MISSION_REQUEST_INT", "MISSION_ACK")
+        problem = "mission upload stopped"
+
+        def same_kind(message):
+            return message.mission_type == kind
+
+        request = self._ask(
+            lambda: self._send.mission_count_send(*self._target, len(items), kind), replies, problem, same_kind
+        )
         while True:
-            request = self._wait(
-                ("MISSION_REQUEST", "MISSION_REQUEST_INT", "MISSION_ACK"), 10, "mission upload stopped",
-                lambda m: m.mission_type == kind,
-            )
             if request.get_type() == "MISSION_ACK":
                 if request.type != mav.MAV_MISSION_ACCEPTED:
                     raise self._error(f"mission refused (MAV_MISSION_RESULT {request.type})")
@@ -162,12 +166,13 @@ class Vehicle:
                 *self._target, request.seq, mav.MAV_FRAME_GLOBAL_RELATIVE_ALT_INT, item.command, 0, 1,
                 *item.params, round(item.lat * 1e7), round(item.lon * 1e7), item.alt, kind,
             )
+            request = self._wait(replies, 10, problem, same_kind)
 
     def verify(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
         """Read the mission back and compare it with what should be on board."""
-        self._send.mission_request_list_send(*self._target, kind)
-        count = self._wait(
-            "MISSION_COUNT", 10, "cannot read the mission back", lambda m: m.mission_type == kind
+        count = self._ask(
+            lambda: self._send.mission_request_list_send(*self._target, kind),
+            "MISSION_COUNT", "cannot read the mission back", lambda m: m.mission_type == kind,
         ).count
         if count != len(items):
             raise self._error(f"holds {count} mission items instead of {len(items)}")
@@ -228,9 +233,9 @@ class Vehicle:
         """Send the heartbeat and read messages while waiting for other drones."""
         self._receive((), 0.02)
 
-    def begin(self):
+    def begin(self, should_stop=lambda: False):
         """Take off and fly the uploaded mission."""
-        self._command(mav.MAV_CMD_MISSION_START)
+        self._command(mav.MAV_CMD_MISSION_START, should_stop=should_stop)
         self._wait("HEARTBEAT", 5, "did not enter AUTO", lambda m: self._mode == "AUTO")
         self._mission_item = 0  # forget what was reported before the start
 
@@ -270,10 +275,12 @@ class Vehicle:
         reasons = "".join(f"\n  {t}" for t in self._texts)
         return VehicleError(f"drone {self.drone.id}: {text}{reasons}")
 
-    def _command(self, command, *params):
+    def _command(self, command, *params, should_stop=lambda: False):
         self._texts.clear()
         params = [*params, *[0] * (7 - len(params))]
         for attempt in range(3):
+            if should_stop():
+                raise self._error(f"stopped before command {command} was confirmed")
             self._send.command_long_send(*self._target, command, attempt, *params)
             ack = self._receive(
                 "COMMAND_ACK", 3,
@@ -285,6 +292,14 @@ class Vehicle:
                 self._receive("COMMAND_ACK", 0.5, lambda m: False)  # collect the reasons
                 raise self._error(f"refused command {command} (MAV_RESULT {ack.result})")
         raise self._error(f"did not answer command {command}")
+
+    def _ask(self, send, types, problem, accept):
+        """Send a request and return the answer. Sends it again, because a radio can lose messages."""
+        for _ in range(3):
+            send()
+            if answer := self._receive(types, 3, accept):
+                return answer
+        raise self._error(problem)
 
     def _wait(self, types, timeout_s, problem, accept=lambda message: True):
         message = self._receive(types, timeout_s, accept)

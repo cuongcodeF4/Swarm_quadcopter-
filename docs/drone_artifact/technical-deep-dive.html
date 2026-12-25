@@ -111,7 +111,7 @@ input[type=range]{width:210px;height:44px;accent-color:var(--b);display:block;ma
 <div class="fig"><b class="t">2. Fixed: Ctrl+C before take-off leaves every drone disarmed</b><svg id="gantt" role="img" aria-label="Timeline: Ctrl+C while the drones arm, then both are disarmed"></svg><p class="s">Example times. The program may need up to a minute to end. Keep people clear until it has ended and all propellers have stopped.</p></div></div>
 <div class="fig" style="margin-top:24px"><b class="t">Distance between drones in one simulated three-drone flight</b><svg id="sep" role="img" aria-label="Distance between each pair of drones over time"></svg><p class="s">Example area, launch spots 6 m apart, both drones above 2 m, all started together. Closest: 6 m, side by side in the first climb. After the first 30 s at least 15 m in three runs; one layout with one timing does not prove other flights safe.</p></div></div></section>
 
-<section class="band" id="evidence"><div class="in"><h2>Evidence</h2><div class="two" style="margin-top:12px"><div><h3>75 automated tests, all passing on 2026-12-25</h3><div id="tests"></div><p class="key"><span><b style="background:#9ccfc6"></b>41 unit</span><span><b style="background:#0b7f6e"></b>34 in <code>tests/sitl</code></span></p></div>
+<section class="band" id="evidence"><div class="in"><h2>Evidence</h2><div class="two" style="margin-top:12px"><div><h3>132 automated tests, all passing on 2026-12-25</h3><div id="tests"></div><p class="key"><span><b style="background:#9ccfc6"></b>95 unit</span><span><b style="background:#0b7f6e"></b>37 in <code>tests/sitl</code></span></p></div>
 <div><h3>Not shown yet</h3><ul class="gap"><li>Any flight on a real drone</li><li>Radio delay and lost packets, wind, real GPS error</li><li>LiDAR recording on the Raspberry Pi, time sync, real map accuracy</li><li>Safe distance between drones for every plan</li></ul></div></div></div></section>
 
 <script>/**
@@ -423,7 +423,7 @@ function issues(s){{const[v,W]=box0('strip',210),X=m=>mix(20,W-24,m/26);let o=''
    NM.forEach(([n,c],i)=>{const p=S.filter(r=>r[2][i]!=null);o+=pl(p.map(r=>[X(r[0]),Y(r[2][i])]),c,2.2);const m=p.reduce((a,b)=>b[2][i]<a[2][i]?b:a);o+=`<circle cx="${X(m[0])}" cy="${Y(m[2][i])}" r="4.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`});o+=[0,1,2].map(i=>tx(X(E)-8,26+i*19,`drones ${NM[i][0]}`,{a:'end',w:600,c:NM[i][1],bg:'#fff'})).join('')+ln(X(Math.min(t,E)),20,X(Math.min(t,E)),256,'#131b22',1,'3 4');
    if(W>760){const r=S[Math.min(S.length-1,Math.floor(Math.min(t,E)/2))],k=1.05,ox=W-138,oy=262,Q=p=>[ox+p[0]*k,oy-p[1]*k];o+=`<polygon points="${AREA.map(p=>Q(p).join()).join(' ')}" fill="#f8f7f3" stroke="#131b22" stroke-width="1.4"/>`;r[1].forEach((p,i)=>{const d=S.filter(z=>z[0]<=t).map(z=>Q(z[1][i]));if(d.length>1)o+=pl(d,HEX[i],1.4,'opacity=".45"');const q=Q(p);o+=`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${HEX[i]}" stroke="#fff" stroke-width="2"/>`});o+=rc(ox-4,oy-4,8,8,'#131b22')}v.innerHTML=o}}
 
-$('tests').innerHTML='<i class="u"></i>'.repeat(41)+'<i></i>'.repeat(34);
+$('tests').innerHTML='<i class="u"></i>'.repeat(95)+'<i></i>'.repeat(37);
 
 /* ---------- Start; one clock for what is on screen ---------- */
 if(GL)try{SIDE=snap(makeDrone('#d9480f'),[1,.12,.25],480,240,14,.52);initHero();initModel()}catch(e){GL=false;console.warn(e)}

@@ -31,7 +31,7 @@ purple lines belong to the planned payload.
 | PM02 | Pixhawk power port | 5 V, battery voltage and current | Analog, so `BATT_MONITOR` = 4. `upload` refuses to continue if it is 0 |
 | Mid-360 | Raspberry Pi 5 | Ethernet, 100BASE-TX | Points and IMU data |
 | F9P | Mid-360, pin 8 | One pulse per second, 3.3 V | High for more than 1 µs |
-| F9P | Mid-360, pin 10 | `GPRMC` text, 3.3 V serial | 9600 baud, 8 data bits, no parity |
+| F9P | Mid-360, pin 10 | `GPRMC` text, 3.3 V serial | 9600 baud, 8 data bits, no parity. By default an F9P sends `GNRMC` at 38400 baud: set its main talker to `GP`, and the speed |
 | F9P | Raspberry Pi 5 | Raw GNSS data | USB or serial, open |
 
 The payload has no data link to the flight controller, so it cannot command the flight. It does share the flight

@@ -83,7 +83,8 @@ Item 0 is not compared, because the autopilot sets it to its own home position.
 | GPS position | 60 s | 1 |
 | Parameter read or write | 2 s | 3 |
 | Command acknowledgement | 3 s | 3 |
-| Each step of the mission upload | 10 s | 1 |
+| First message of the mission upload and of the read-back | 3 s | 3 |
+| Each further step of the mission upload | 10 s | 1 |
 | Mission item read-back | 2 s | 3 |
 | Pre-arm checks | 60 s | 1 |
 | Mode change or arming visible in the heartbeat | 5 s | 1 |
