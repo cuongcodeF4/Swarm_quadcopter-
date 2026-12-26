@@ -11,7 +11,7 @@ Example: [survey.example.toml](../config/survey.example.toml). Copy it for each 
 |---|---|---|---|
 | `name` | | Name of the survey | |
 | `area` | degrees | Corners as `[latitude, longitude]`, in order around the edge | At least 3, convex |
-| `launch` | degrees | Where the drones take off and land | Each drone must be within 30 m of it |
+| `launch` | degrees | Where the drones take off. A single drone also lands there | Each drone must be within 30 m of it |
 | `altitude_m` | m | Survey height above the launch point | At least 5 |
 | `speed_mps` | m/s | Ground speed | More than 0, at most 20 |
 | `line_spacing_m` | m | Largest distance between two lines | 1 to 200 |

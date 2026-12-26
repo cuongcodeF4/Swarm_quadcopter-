@@ -48,11 +48,11 @@ stateDiagram-v2
     [*] --> Disarmed
     Disarmed --> GUIDED : mission on board
     GUIDED --> AUTO : all drones ready, FLY typed, all armed
-    AUTO --> Landed : last item flown, home reached
+    AUTO --> Landed : last item flown, landing point reached
     AUTO --> RTL : link lost, low battery or fence
     AUTO --> LAND : battery critical
     RTL --> LAND : battery critical
-    RTL --> Landed : at the launch point
+    RTL --> Landed : at the landing point
     LAND --> Landed : where it is
     Landed --> [*]
 ```
@@ -85,7 +85,8 @@ Other values:
 |---|---|---|
 | `FENCE_ALT_MAX` | `max_altitude_m` | Highest altitude allowed by the fence |
 | `FENCE_RADIUS` | Farthest waypoint + 40 m | Largest distance allowed by the fence |
-| `FENCE_OPTIONS` | 2 | It is enough to be in one of the allowed areas. The pilot can take over outside them, which the default value 1 prevents |
+| `FENCE_OPTIONS` | 2 | It is enough to be in one of the allowed areas. The pilot can take over outside them |
+| `AVOID_ENABLE` | 2 | The fence does not hold the drone back while a pilot flies it. When it leaves the allowed area, the return starts. If the pilot then takes over again, **a no-fly zone does not start another return**: the pilot must keep out of it |
 | `RTL_ALT_M` | The drone's own transit altitude | Height of the return |
 | `RTL_CONE_SLOPE` | 0 | Keeps that altitude even close to home |
 | `RTL_ALT_FINAL_M` | 0 | Lands the drone after the return. Any other value would leave it hovering |

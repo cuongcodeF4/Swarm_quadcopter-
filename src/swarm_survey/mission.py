@@ -75,10 +75,12 @@ def safety_params(route, launch, drone, max_altitude_m):
         "BATT_CRT_VOLT": drone.battery_critical_volt,
         "BATT_FS_CRT_ACT": 1,  # land
         "BATT_LOW_TIMER": 10,  # seconds below a limit before acting; 0 would mean never
+        # Do not hold the drone inside the fence while a pilot flies it. ArduPilot would keep it in
+        # each allowed area it is in, and turn the stick of a pilot who avoids another drone.
+        "AVOID_ENABLE": 2,
         "FENCE_TYPE": 7,  # maximum altitude + circle around home + allowed areas and no-fly zones
         "FENCE_ACTION": 1,  # return
-        # Being in one of the allowed areas is enough. And without option 1, which ArduPilot sets
-        # by default: it would keep the pilot from taking over until the drone is back inside.
+        # Being in one of the allowed areas is enough. And without option 1: it would keep the pilot from taking over until the drone is back inside.
         "FENCE_OPTIONS": 2,
         "FENCE_ALT_MAX": max_altitude_m,
         "FENCE_RADIUS": round(farthest + FENCE_MARGIN_M),

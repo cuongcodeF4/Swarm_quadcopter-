@@ -215,6 +215,24 @@ def test_a_drone_that_stands_too_far_from_the_launch_point_is_refused():
         check_starts(routes, starts)
 
 
+def test_a_direction_that_takes_too_long_does_not_hide_one_that_fits():
+    field = [(0, 0), (230, 0), (230, 280), (0, 280)]
+    routes = plan(survey(field, launch_m=(0, -20), max_flight_min=8.0), 2)
+    assert max(route.duration_s for route in routes) <= 8 * 60
+
+
+def test_a_plan_that_is_only_too_long_says_so():
+    # The other direction brings the drones too close together. "Fewer drones" would be bad advice.
+    with pytest.raises(PlanError, match="minutes"):
+        plan(survey([(0, 0), (45, 0), (45, 42), (0, 42)], line_spacing_m=10.5, max_flight_min=1.4), 2)
+
+
+def test_transit_altitudes_are_whole_metres():
+    # ArduPilot stores the height of a landing point without decimals.
+    altitudes = [r.transit_altitude_m for r in plan(survey(RECTANGLE, altitude_m=22.5), 2)]
+    assert altitudes == [33, 38]
+
+
 def test_an_area_that_nobody_can_fly_is_refused_at_once():
     # A digit is missing in one corner: the area reaches 2000 km further south.
     typo = [(0, 0), (200, 0), (200, 100), (0, -2_000_000)]

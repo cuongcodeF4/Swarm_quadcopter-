@@ -45,6 +45,28 @@ def test_a_waypoint_stored_in_another_place_is_refused(sitl, monkeypatch, coordi
             vehicle.prepare(route, SURVEY)
 
 
+def test_an_allowed_area_stored_in_another_place_is_refused(sitl, monkeypatch):
+    (route,) = plan(SURVEY, 1)
+    upload = Vehicle.upload
+
+    def upload_with_an_error(self, items, kind=mav.MAV_MISSION_TYPE_MISSION):
+        if kind == mav.MAV_MISSION_TYPE_FENCE:
+            items = [*items[:-1], dataclasses.replace(items[-1], lat=items[-1].lat + 0.0001)]
+        upload(self, items, kind)
+
+    monkeypatch.setattr(Vehicle, "upload", upload_with_an_error)
+    with Vehicle(sitl()) as vehicle:
+        with pytest.raises(VehicleError, match="differs from the plan"):
+            vehicle.prepare(route, SURVEY)
+
+
+def test_a_drone_that_stands_away_from_the_launch_point_is_inside_its_allowed_area(sitl):
+    route = min(plan(SURVEY, 2), key=lambda route: route.start_s)
+    with Vehicle(sitl(east_m=20)) as vehicle:
+        vehicle.prepare(route, SURVEY)
+        vehicle.get_ready(60)
+
+
 def test_what_the_drone_refuses_is_reported(sitl):
     with Vehicle(sitl()) as vehicle:
         vehicle.position()

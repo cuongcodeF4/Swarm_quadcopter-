@@ -6,7 +6,7 @@ from conftest import FRAME, SURVEY, leave_on_board, metres_from_launch, take_off
 from pymavlink.dialects.v20 import ardupilotmega as mav
 
 from swarm_survey.planner import plan
-from swarm_survey.vehicle import Vehicle
+from swarm_survey.vehicle import Vehicle, VehicleError
 
 
 def fly_until_first_line(vehicle, then=lambda: None):
@@ -111,6 +111,40 @@ def test_a_drone_that_leaves_its_lane_returns_to_its_landing_point(sitl):
     assert math.dist(FRAME.to_xy(result.lat, result.lon), FRAME.to_xy(*first.landing)) < 2
 
 
+def test_a_pilot_can_fly_out_of_the_lane(sitl):
+    first = min(plan(SURVEY, 2), key=lambda route: route.start_s)
+    lane_west = min(FRAME.to_xy(*point)[0] for point in first.waypoints)
+    with Vehicle(sitl()) as vehicle:
+        vehicle.prepare(first, SURVEY)
+        vehicle._command(mav.MAV_CMD_SET_MESSAGE_INTERVAL, mav.MAVLINK_MSG_ID_ATTITUDE, 1e5)
+        heading = []
+        remember = vehicle._remember
+
+        def remember_heading(message):
+            if message.get_type() == "ATTITUDE":
+                heading[:] = [message.yaw]
+            remember(message)
+
+        vehicle._remember = remember_heading
+        take_off(vehicle)
+        track = []
+
+        def fly_west(status):  # full stick in LOITER, the way a pilot would avoid another drone
+            track.append((FRAME.to_xy(status.lat, status.lon)[0], status.mode))
+            if status.mission_item >= 5 and status.mode == "AUTO":
+                vehicle._send.set_mode_send(vehicle.drone.id, 1, mav.COPTER_MODE_LOITER)
+            sticks = (1500, 1500)
+            if status.mode == "LOITER":
+                sticks = round(1500 - 400 * math.cos(heading[0])), round(1500 + 400 * math.sin(heading[0]))
+            vehicle._send.rc_channels_override_send(*vehicle._target, *sticks, 1500, 1500, 0, 0, 0, 0)
+
+        started = time.monotonic()
+        with pytest.raises(VehicleError, match="no longer supervised"):
+            vehicle.supervise(fly_west, lambda: "RTL" in [m for _, m in track] or time.monotonic() > started + 30)
+    assert track[-1][1] == "RTL"  # it left the lane, and only then the fence acted
+    assert min(x for x, _ in track) < lane_west - 5
+
+
 def test_an_old_allowed_area_on_the_drone_is_replaced(sitl):
     with Vehicle(sitl()) as vehicle:
         vehicle.position()
@@ -118,6 +152,7 @@ def test_an_old_allowed_area_on_the_drone_is_replaced(sitl):
             vehicle, mav.MAV_MISSION_TYPE_FENCE, mav.MAV_CMD_NAV_FENCE_CIRCLE_INCLUSION, 500, 500, 20
         )
         result, modes = fly_until_first_line(vehicle)
+        assert vehicle.replaced_area  # the operator is told
     assert result.completed and modes == ["AUTO"]
 
 

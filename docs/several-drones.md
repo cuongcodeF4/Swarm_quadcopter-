@@ -27,14 +27,19 @@ again from where the drones really stand.
 5. Stay away from the row until the last drone has left. The motors of a waiting drone start without another question.
 6. Collect each drone at its landing point.
 
-If a drone cannot arm or does not reach its lane, the ones after it stay on the ground. Drones that
-are already in their lanes finish their survey.
+If a drone cannot arm or does not reach its lane, the ones after it stay on the ground. The same happens after a
+distance warning, or when a pilot takes over any drone. Drones that are already in their lanes finish their survey.
+
+**If a drone was not started:** wait until every other drone has landed and its propellers stand still. Do not start the
+missing drone alone with a shorter fleet file while others fly: it would get a plan for the whole area.
+
+**For another flight:** put all drones back in the row with charged batteries and run `fly` again. All lanes are flown again.
 
 A single drone still lands where it took off.
 
 ## What was tested
 
-- A calculation over 7 areas with 2 to 4 drones, in which all drones return at once at any moment: never closer than 10 m.
+- A calculation over 9 areas with 2 to 4 drones, in which all drones return at once at any moment: never closer than 10 m.
 - A simulated drone that was pushed out of its lane returned to its landing point by itself.
 - Three simulated drones on the example area in 8 m/s wind: no false alarm of the fence or the warning.
 - Three simulated drones, 3 m apart, on the example area: a normal flight, and the ground station
@@ -43,6 +48,9 @@ A single drone still lands where it took off.
 
 ## Not covered
 
+- **Wind above 8 m/s.** At 12 m/s the simulated drone could not hold its lane. The X650 has not been measured.
+- **The fence does not keep a drone out of every other lane.** Its way out stays allowed for the whole flight, and may cross the
+  lanes of drones that take off later.
 - **A drone that is out of control**, for example after a motor or compass failure. Each drone needs a pilot with a radio control.
 - **"Battery critical" lands the drone where it is.** On the way out that can be outside its lane.
 - **A warning is not a rescue.** It needs the link to both drones, and a pilot who reacts.

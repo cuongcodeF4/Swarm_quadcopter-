@@ -63,6 +63,7 @@ class Vehicle:
         self.home = None  # (lat, lon) where it was armed
         self.landing = None  # (lat, lon) where it lands, if not at home
         self.no_fly_zones = 0  # drawn on the drone by the operator
+        self.replaced_area = False  # there was an allowed area on board, from the operator or an earlier flight
         self._mission_item = 0
         self._last_survey_item = math.inf  # known once a mission is prepared
         self._texts = []
@@ -129,9 +130,11 @@ class Vehicle:
     def _write_fence(self, areas):
         """Replace the allowed areas on the drone, which are from an earlier flight. Keep its no-fly zones."""
         kind = mav.MAV_MISSION_TYPE_FENCE
+        on_board = self.read(kind)
+        self.replaced_area = any(got.command in ALLOWED_AREA for got in on_board)
         kept = [
             Item(got.command, got.x / 1e7, got.y / 1e7, 0.0, (got.param1, got.param2, got.param3, got.param4))
-            for got in self.read(kind)
+            for got in on_board
             if got.command not in ALLOWED_AREA
         ]
         # A polygon has one item per corner, with the number of corners in the first parameter.

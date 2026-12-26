@@ -42,6 +42,10 @@ class PlanError(ValueError):
     pass
 
 
+class TooLongError(PlanError):
+    pass
+
+
 @dataclass(frozen=True)
 class Route:
     waypoints: list  # (lat, lon): start and end of line 1, start and end of line 2, ...
@@ -65,21 +69,22 @@ def plan(survey, drone_count):
             f"the area needs at least {shortest / 60:.0f} minutes of flight, too much for {drone_count} drones "
             f"with {survey.max_flight_min:g} each; use more drones or a smaller area, and check the corners"
         )
-    transits = [survey.altitude_m + TRANSIT_CLEARANCE_M + i * TRANSIT_STEP_M for i in range(drone_count)]
+    # Whole metres, because ArduPilot stores the height of a landing point without decimals.
+    transits = [math.ceil(survey.altitude_m + TRANSIT_CLEARANCE_M) + i * TRANSIT_STEP_M for i in range(drone_count)]
     directions = [_survey_lines(corners, survey.line_spacing_m, angle) for angle in _edge_angles(corners)]
     enough = [lines for lines in directions if len(lines) >= drone_count]
     if not enough:
         most = max(len(lines) for lines in directions)
         raise PlanError(f"{drone_count} drones for only {most} survey lines; use fewer drones")
 
-    options = []
+    options, refused = [], []
     for lines in enough:
         try:
             options.append(_schedule(_split(lines, survey, transits), survey, transits))
         except PlanError as error:
-            refused = error
-    if not options:
-        raise refused
+            refused.append(error)
+    if not options:  # a flight that is only too long is closest to a plan that works
+        raise next((error for error in refused if isinstance(error, TooLongError)), refused[-1])
 
     # Whole seconds, so that rounding errors do not decide between equal directions.
     _, _, paths, starts = min(options, key=lambda option: (round(option[0]), round(option[1])))
@@ -91,11 +96,6 @@ def plan(survey, drone_count):
                 f"less than {CEILING_MARGIN_M:g} m below max_altitude_m ({survey.max_altitude_m:g} m)"
             )
         duration = _duration(path, survey, transit)
-        if duration > survey.max_flight_min * 60:
-            raise PlanError(
-                f"drone {index + 1} needs {duration / 60:.1f} minutes, limit is "
-                f"{survey.max_flight_min:g}; use more drones or a smaller area"
-            )
         *waypoints, landing = [frame.to_latlon(*point) for point in path]
         routes.append(
             Route(
@@ -267,6 +267,12 @@ def _schedule(paths, survey, transits):
                     f"{MIN_SEPARATION_M:g} m; use a larger line_spacing_m or fewer drones"
                 )
     durations = [_duration(path, survey, transit) for path, transit in zip(paths, transits)]
+    for i, duration in enumerate(durations):
+        if duration > survey.max_flight_min * 60:
+            raise TooLongError(
+                f"drone {i + 1} needs {duration / 60:.1f} minutes, limit is "
+                f"{survey.max_flight_min:g}; use more drones or a smaller area"
+            )
     starts = [0.0] * len(paths)
     now = 0.0
     for drone in _take_off_order(paths, durations):

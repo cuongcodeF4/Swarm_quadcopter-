@@ -56,6 +56,7 @@ def test_safety_params_enable_every_failsafe_and_fit_the_route():
         "BATT_CRT_VOLT": 21.0,
         "BATT_FS_CRT_ACT": 1,
         "BATT_LOW_TIMER": 10,
+        "AVOID_ENABLE": 2,
         "FENCE_TYPE": 7,
         "FENCE_ACTION": 1,
         "FENCE_OPTIONS": 2,
